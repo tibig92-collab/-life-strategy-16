@@ -1,0 +1,1738 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Life Strategy 16 v2 — 원하는 삶 성향 검사</title>
+  <meta name="description" content="MaxDiff와 A/B 트레이드오프를 결합한 원하는 삶 성향 검사 프로토타입" />
+  <style>
+    :root {
+      --bg: #f3f5f7;
+      --panel: rgba(255,255,255,.92);
+      --text: #17202a;
+      --muted: #6a7480;
+      --line: #dfe4e9;
+      --ink: #13181d;
+      --accent: #4f67ff;
+      --accent-soft: #edf0ff;
+      --danger: #e05353;
+      --success: #198754;
+      --shadow: 0 18px 60px rgba(21, 30, 45, .10);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(79,103,255,.12), transparent 30%),
+        radial-gradient(circle at 95% 15%, rgba(111,210,180,.13), transparent 28%),
+        var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", sans-serif;
+      line-height: 1.55;
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+    .shell {
+      width: min(960px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 28px 0 56px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 800;
+      letter-spacing: -.03em;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: linear-gradient(145deg, #2735b4, #7183ff);
+      box-shadow: 0 8px 24px rgba(79,103,255,.28);
+      font-size: 14px;
+    }
+
+    .ghost-btn, .secondary-btn, .primary-btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 17px;
+      font-weight: 750;
+      transition: transform .15s ease, opacity .15s ease, box-shadow .15s ease;
+    }
+
+    .ghost-btn {
+      color: var(--muted);
+      background: rgba(255,255,255,.65);
+      border: 1px solid var(--line);
+    }
+
+    .secondary-btn {
+      color: var(--text);
+      background: #eef1f4;
+    }
+
+    .primary-btn {
+      color: white;
+      background: var(--ink);
+      box-shadow: 0 8px 24px rgba(19,24,29,.16);
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { cursor: not-allowed; transform: none; opacity: .45; }
+
+    .panel {
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,.88);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: clamp(28px, 5vw, 56px);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 5px var(--accent-soft);
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 760px;
+      font-size: clamp(36px, 7vw, 68px);
+      line-height: 1.05;
+      letter-spacing: -.06em;
+    }
+
+    .lead {
+      max-width: 720px;
+      margin: 22px 0 0;
+      color: var(--muted);
+      font-size: clamp(16px, 2.2vw, 20px);
+    }
+
+    .principles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 30px 0;
+    }
+
+    .principle {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      background: rgba(255,255,255,.72);
+    }
+
+    .principle strong { display: block; margin-bottom: 5px; }
+    .principle span { color: var(--muted); font-size: 14px; }
+
+    .constraint-box {
+      border-top: 1px solid var(--line);
+      margin-top: 30px;
+      padding-top: 26px;
+    }
+
+    .section-title {
+      margin: 0 0 6px;
+      font-size: 21px;
+      letter-spacing: -.03em;
+    }
+
+    .section-help {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    label.field {
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
+      color: var(--text);
+      padding: 13px 14px;
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .micro {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .hidden { display: none !important; }
+
+    .quiz-header {
+      padding: 22px 26px 18px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,.76);
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 11px;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .phase-label { color: var(--accent); }
+    .counter { color: var(--muted); }
+
+    .progress-track {
+      height: 8px;
+      background: #e9edf1;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #3b51f0, #7384ff);
+      transition: width .25s ease;
+    }
+
+    .quiz-body {
+      padding: clamp(24px, 5vw, 44px);
+      min-height: 560px;
+    }
+
+    .question-kicker {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 760;
+      margin-bottom: 8px;
+    }
+
+    .question-title {
+      margin: 0;
+      font-size: clamp(25px, 4vw, 38px);
+      line-height: 1.25;
+      letter-spacing: -.045em;
+    }
+
+    .question-desc {
+      color: var(--muted);
+      margin: 12px 0 26px;
+    }
+
+    .maxdiff-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .value-card {
+      position: relative;
+      min-height: 150px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      padding: 19px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+    }
+
+    .value-card.best {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .value-card.worst {
+      border-color: #aab2bb;
+      background: #f5f6f7;
+    }
+
+    .value-title {
+      font-weight: 830;
+      font-size: 17px;
+      letter-spacing: -.02em;
+    }
+
+    .value-copy {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 5px;
+    }
+
+    .pick-row { display: flex; gap: 8px; }
+    .pick {
+      flex: 1;
+      padding: 9px 8px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: white;
+      font-size: 13px;
+      font-weight: 780;
+    }
+
+    .pick.best-pick.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .pick.worst-pick.active {
+      color: #47515b;
+      border-color: #aab2bb;
+      background: #edf0f2;
+    }
+
+    .ab-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .package-card {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: white;
+      padding: 20px;
+      transition: .16s ease;
+      text-align: left;
+    }
+
+    .package-card:hover {
+      border-color: #b8c0ca;
+      box-shadow: 0 12px 28px rgba(24, 34, 49, .07);
+    }
+
+    .package-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .package-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .package-letter {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: var(--ink);
+      font-weight: 850;
+    }
+
+    .package-card.selected .package-letter { background: var(--accent); }
+
+    .package-name { font-weight: 850; letter-spacing: -.025em; }
+    .package-items { display: grid; gap: 9px; }
+    .package-item {
+      position: relative;
+      padding-left: 18px;
+      color: #3f4851;
+      font-size: 15px;
+    }
+
+    .package-item::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: .62em;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #b8c0ca;
+    }
+
+    .quiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 26px;
+      border-top: 1px solid var(--line);
+      background: rgba(255,255,255,.78);
+    }
+
+    .result-wrap {
+      padding: clamp(26px, 5vw, 52px);
+    }
+
+    .result-hero {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .type-code {
+      font-size: clamp(58px, 12vw, 116px);
+      line-height: .9;
+      letter-spacing: -.08em;
+      margin: 12px 0 20px;
+      font-weight: 900;
+    }
+
+    .type-name {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 48px);
+      letter-spacing: -.05em;
+    }
+
+    .type-summary {
+      color: var(--muted);
+      font-size: 17px;
+      max-width: 680px;
+    }
+
+    .score-card {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: white;
+      padding: 20px;
+    }
+
+    .score-card h3 { margin: 0 0 14px; letter-spacing: -.025em; }
+    .score-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    .axis-list {
+      display: grid;
+      gap: 22px;
+      margin-top: 36px;
+    }
+
+    .axis-row {
+      display: grid;
+      grid-template-columns: 82px 1fr 82px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .axis-side {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 780;
+    }
+
+    .axis-side.right { text-align: right; }
+
+    .axis-track {
+      position: relative;
+      height: 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #dbe0e5, #eef0f2 49%, #eef0f2 51%, #dbe0e5);
+    }
+
+    .axis-mid {
+      position: absolute;
+      left: 50%;
+      top: -4px;
+      bottom: -4px;
+      width: 1px;
+      background: #aeb6bf;
+    }
+
+    .axis-dot {
+      position: absolute;
+      top: 50%;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--accent);
+      border: 4px solid white;
+      box-shadow: 0 4px 13px rgba(79,103,255,.32);
+    }
+
+    .axis-values {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 36px;
+    }
+
+    .insight {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: white;
+      padding: 21px;
+    }
+
+    .insight h3 { margin: 0 0 10px; letter-spacing: -.025em; }
+    .insight p, .insight li { color: var(--muted); }
+    .insight ul { margin: 10px 0 0; padding-left: 19px; }
+
+    .tag-list {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      border-radius: 999px;
+      padding: 8px 11px;
+      background: var(--accent-soft);
+      color: #3548cc;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .constraint-result {
+      margin-top: 14px;
+      display: grid;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    .disclaimer {
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 30px);
+      background: var(--ink);
+      color: white;
+      border-radius: 999px;
+      padding: 11px 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s ease;
+      font-size: 13px;
+      font-weight: 720;
+      z-index: 10;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 720px) {
+      .principles, .fields, .maxdiff-grid, .ab-grid, .result-grid, .result-hero {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-actions, .result-actions {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .hero-actions button, .result-actions button { width: 100%; }
+      .quiz-body { min-height: 620px; }
+      .axis-row { grid-template-columns: 68px 1fr 68px; gap: 8px; }
+      .topbar { margin-bottom: 14px; }
+      .shell { width: min(100% - 18px, 960px); padding-top: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">L16</div>
+        <span>Life Strategy 16</span>
+      </div>
+      <button id="resetTop" class="ghost-btn hidden" type="button">처음부터</button>
+    </header>
+
+    <section id="intro" class="panel hero">
+      <div class="eyebrow">Desired Life Preference Test</div>
+      <h1>좋은 것들 사이에서<br />당신이 먼저 지키는 것</h1>
+      <p class="lead">
+        좋은 삶의 조건에 점수를 매기지 않습니다. 비슷하게 매력적인 선택지를 반복해서 고르면,
+        시스템이 당신의 가치 우선순위와 실제 교환 성향을 추정합니다.
+      </p>
+
+      <div class="principles">
+        <div class="principle">
+          <strong>Good vs. Good</strong>
+          <span>명백한 정답 대신 서로 다른 장점을 가진 삶을 비교합니다.</span>
+        </div>
+        <div class="principle">
+          <strong>숨은 우선순위</strong>
+          <span>총점은 사용자가 관리하지 않고 선택 결과에서 역산합니다.</span>
+        </div>
+        <div class="principle">
+          <strong>16가지 삶의 전략</strong>
+          <span>4개 양극축의 방향과 강도를 함께 보여줍니다.</span>
+        </div>
+      </div>
+
+      <div class="constraint-box">
+        <h2 class="section-title">현실 조건 <span class="micro">선택 입력 · 성향 점수에는 미반영</span></h2>
+        <p class="section-help">성향과 생존 조건이 뒤섞이지 않도록 결과에서 별도로 표시합니다.</p>
+
+        <div class="fields">
+          <label class="field">
+            월 최소 필요 가처분소득
+            <select id="minIncome">
+              <option value="">선택하지 않음</option>
+              <option>250만 원 미만</option>
+              <option>250만~350만 원</option>
+              <option>350만~500만 원</option>
+              <option>500만~700만 원</option>
+              <option>700만 원 이상</option>
+            </select>
+          </label>
+
+          <label class="field">
+            감당 가능한 최대 주당 노동시간
+            <select id="maxHours">
+              <option value="">선택하지 않음</option>
+              <option>35시간 이하</option>
+              <option>40시간</option>
+              <option>45시간</option>
+              <option>50시간</option>
+              <option>55시간 이상도 가능</option>
+            </select>
+          </label>
+
+          <label class="field">
+            소득 변동 허용 수준
+            <select id="variance">
+              <option value="">선택하지 않음</option>
+              <option>월별 변동 거의 불가</option>
+              <option>±10% 내외</option>
+              <option>±25% 내외</option>
+              <option>±50%도 가능</option>
+              <option>상한이 높다면 큰 변동도 가능</option>
+            </select>
+          </label>
+
+          <label class="field">
+            야간·주말 근무
+            <select id="weekend">
+              <option value="">선택하지 않음</option>
+              <option>정기 근무는 불가</option>
+              <option>월 1~2회 가능</option>
+              <option>보상이 충분하면 가능</option>
+              <option>평일 자유가 있다면 선호</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <button id="startBtn" class="primary-btn" type="button">검사 시작하기</button>
+        <span class="micro">총 36문항 · 약 8~12분 · 자동 저장</span>
+      </div>
+    </section>
+
+    <section id="quiz" class="panel hidden">
+      <div class="quiz-header">
+        <div class="progress-row">
+          <span id="phaseLabel" class="phase-label">가치 우선순위</span>
+          <span id="counter" class="counter">1 / 36</span>
+        </div>
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+      </div>
+
+      <div id="quizBody" class="quiz-body"></div>
+
+      <div class="quiz-footer">
+        <button id="backBtn" class="secondary-btn" type="button">이전</button>
+        <button id="nextBtn" class="primary-btn" type="button" disabled>다음</button>
+      </div>
+    </section>
+
+    <section id="result" class="panel hidden">
+      <div class="result-wrap">
+        <div class="result-hero">
+          <div>
+            <div class="eyebrow">Your Life Strategy</div>
+            <div id="typeCode" class="type-code">SABM</div>
+            <h2 id="typeName" class="type-name">자유 생활 설계자</h2>
+            <p id="typeSummary" class="type-summary"></p>
+          </div>
+
+          <aside class="score-card">
+            <h3>응답 품질</h3>
+            <div id="reliabilityText">일관성 확인 중</div>
+            <div class="score-meta">
+              <span>일관성</span>
+              <strong id="consistencyPct">—</strong>
+            </div>
+            <div class="score-meta">
+              <span>경계축</span>
+              <strong id="boundaryCount">—</strong>
+            </div>
+          </aside>
+        </div>
+
+        <div id="axisList" class="axis-list"></div>
+
+        <div class="result-grid">
+          <article class="insight">
+            <h3>핵심 가치</h3>
+            <div id="valueTags" class="tag-list"></div>
+            <p id="valueExplain"></p>
+          </article>
+
+          <article class="insight">
+            <h3>당신의 내적 충돌</h3>
+            <p id="conflictText"></p>
+          </article>
+
+          <article class="insight">
+            <h3>잘 맞을 가능성이 높은 삶의 구조</h3>
+            <ul id="fitList"></ul>
+          </article>
+
+          <article class="insight">
+            <h3>현실 조건</h3>
+            <p>아래 항목은 성향 점수와 분리한 최소 조건입니다.</p>
+            <div id="constraintResult" class="constraint-result"></div>
+          </article>
+        </div>
+
+        <div class="result-actions">
+          <button id="copyBtn" class="primary-btn" type="button">결과 복사</button>
+          <button id="restartBtn" class="secondary-btn" type="button">다시 검사하기</button>
+        </div>
+
+        <p class="disclaimer">
+          이 파일은 검사 로직을 검증하기 위한 프로토타입입니다. 실제 서비스화 전에는 문항 균형 검토,
+          표본 수집, 요인분석 및 문항 보정이 필요합니다.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast">복사했습니다.</div>
+
+  <script>
+    const AXES = {
+      SO: { left: "안정", right: "기회", leftCode: "S", rightCode: "O" },
+      FA: { left: "구조", right: "자율", leftCode: "F", rightCode: "A" },
+      BD: { left: "여유", right: "성취", leftCode: "B", rightCode: "D" },
+      RM: { left: "정착", right: "탐색", leftCode: "R", rightCode: "M" }
+    };
+
+    const VALUE_ITEMS = {
+      income_stability: {
+        title: "예측 가능한 경제 기반",
+        copy: "수입과 생활 수준이 크게 흔들리지 않는다.",
+        vector: { SO: -1.5, FA: -0.2, BD: -0.2, RM: -0.3 }
+      },
+      upside: {
+        title: "높은 소득 상한",
+        copy: "변동을 감수하더라도 크게 성장할 가능성이 있다.",
+        vector: { SO: 1.4, FA: 0.2, BD: 0.8, RM: 0.1 }
+      },
+      time: {
+        title: "충분한 개인 시간",
+        copy: "일 밖의 회복, 취미와 관계에 에너지를 쓸 수 있다.",
+        vector: { SO: -0.1, FA: 0.2, BD: -1.5, RM: 0.1 }
+      },
+      autonomy: {
+        title: "높은 결정권",
+        copy: "시간, 방식, 목표를 내가 직접 결정한다.",
+        vector: { SO: 0.3, FA: 1.6, BD: 0.1, RM: 0.2 }
+      },
+      structure: {
+        title: "명확한 역할과 지원",
+        copy: "결정 부담을 줄이고 검증된 체계 안에서 움직인다.",
+        vector: { SO: -0.4, FA: -1.5, BD: -0.1, RM: -0.1 }
+      },
+      achievement: {
+        title: "큰 성취와 성장",
+        copy: "높은 기준의 결과를 만들고 빠르게 성장한다.",
+        vector: { SO: 0.5, FA: 0.1, BD: 1.5, RM: 0.1 }
+      },
+      calm: {
+        title: "낮은 정신적 소모",
+        copy: "긴장과 갈등이 적고 평온한 리듬을 유지한다.",
+        vector: { SO: -0.4, FA: -0.1, BD: -1.2, RM: -0.2 }
+      },
+      roots: {
+        title: "한곳에 쌓이는 기반",
+        copy: "관계, 전문성, 자산이 한 지역과 분야에 축적된다.",
+        vector: { SO: -0.5, FA: -0.1, BD: 0.2, RM: -1.5 }
+      },
+      mobility: {
+        title: "장소와 역할의 이동성",
+        copy: "도시, 국가, 분야를 바꾸며 선택지를 넓힌다.",
+        vector: { SO: 0.3, FA: 0.3, BD: 0.1, RM: 1.6 }
+      },
+      belonging: {
+        title: "깊은 소속과 관계",
+        copy: "신뢰할 수 있는 사람들과 오래 함께한다.",
+        vector: { SO: -0.3, FA: -0.3, BD: -0.2, RM: -1.1 }
+      },
+      recognition: {
+        title: "외부 인정과 영향력",
+        copy: "성과가 보이고 다른 사람에게 영향력을 행사한다.",
+        vector: { SO: 0.3, FA: 0.1, BD: 1.2, RM: 0.1 }
+      },
+      creativity: {
+        title: "자기표현과 창작",
+        copy: "내 취향과 판단이 결과물에 분명하게 남는다.",
+        vector: { SO: 0.1, FA: 1.0, BD: 0.4, RM: 0.4 }
+      }
+    };
+
+    const maxDiffSets = [
+      ["income_stability", "autonomy", "achievement", "mobility"],
+      ["time", "upside", "roots", "recognition"],
+      ["structure", "calm", "creativity", "mobility"],
+      ["income_stability", "time", "achievement", "belonging"],
+      ["upside", "autonomy", "calm", "roots"],
+      ["structure", "recognition", "creativity", "time"],
+      ["belonging", "mobility", "income_stability", "achievement"],
+      ["upside", "autonomy", "roots", "calm"]
+    ].map((items, index) => ({
+      id: `m${index + 1}`,
+      type: "maxdiff",
+      phase: "가치 우선순위",
+      title: "가장 지키고 싶은 것과 가장 포기하기 쉬운 것을 고르세요.",
+      desc: "네 조건 모두 바람직합니다. 현재의 현실이 아니라, 앞으로 만들고 싶은 삶을 기준으로 선택하세요.",
+      items
+    }));
+
+    const abQuestions = [
+      {
+        id: "q1", type: "ab", phase: "현실적 트레이드오프",
+        title: "결정권과 책임이 함께 움직인다면?",
+        aName: "명확한 구조", a: [
+          "월 가처분소득 500만 원", "주 40시간 근무",
+          "목표와 절차는 조직이 정함", "실패 책임은 조직이 분담"
+        ],
+        bName: "높은 자율", b: [
+          "월 가처분소득 500만 원", "주 40시간 근무",
+          "목표와 절차를 직접 정함", "결과의 최종 책임도 직접 부담"
+        ],
+        aVec: { FA: -2.0 }, bVec: { FA: 2.0 }
+      },
+      {
+        id: "q2", type: "ab", phase: "현실적 트레이드오프",
+        title: "보상 구조가 다르다면?",
+        aName: "예측 가능한 보상", a: [
+          "매달 가처분소득 500만 원 고정", "성과에 따른 큰 변동 없음",
+          "5년 뒤 생활 수준을 예측하기 쉬움"
+        ],
+        bName: "높은 상한", b: [
+          "월 300만~900만 원 사이로 변동", "성과가 크면 보상이 빠르게 증가",
+          "부진한 시기에는 생활 수준 조정 필요"
+        ],
+        aVec: { SO: -2.2 }, bVec: { SO: 2.2 }
+      },
+      {
+        id: "q3", type: "ab", phase: "현실적 트레이드오프",
+        title: "같은 보상이라면 어떤 속도를 택하겠어요?",
+        aName: "지속 가능한 리듬", a: [
+          "주 37시간", "퇴근 후 운동과 약속 가능",
+          "성장 속도는 완만함", "큰 경쟁 없이 오래 지속"
+        ],
+        bName: "집중 성장기", b: [
+          "주 50시간", "퇴근 후 에너지가 적게 남음",
+          "3년간 빠른 성장", "성과와 책임이 크게 증가"
+        ],
+        aVec: { BD: -2.1 }, bVec: { BD: 2.1 }
+      },
+      {
+        id: "q4", type: "ab", phase: "현실적 트레이드오프",
+        title: "삶의 기반을 어디에 두겠어요?",
+        aName: "한곳에 깊게", a: [
+          "한 도시에서 5년 이상 생활", "관계와 네트워크가 누적",
+          "한 분야의 전문성과 자산을 깊게 구축"
+        ],
+        bName: "여러 곳을 넓게", b: [
+          "1~2년마다 도시나 역할 변경 가능", "관계는 유동적",
+          "여러 환경과 분야를 경험하며 선택지 확대"
+        ],
+        aVec: { RM: -2.0 }, bVec: { RM: 2.0 }
+      },
+      {
+        id: "q5", type: "ab", phase: "현실적 트레이드오프",
+        title: "자율성을 위해 소득을 교환할 수 있나요?",
+        aName: "더 높은 고정소득", a: [
+          "월 가처분소득 560만 원", "일정과 우선순위는 조직이 결정",
+          "승인 절차가 많지만 수입은 안정적"
+        ],
+        bName: "더 낮지만 자유로운 소득", b: [
+          "월 가처분소득 450만 원", "일정과 업무 방식을 직접 결정",
+          "결과 책임은 본인이 부담"
+        ],
+        aVec: { SO: -0.8, FA: -1.4 }, bVec: { SO: 0.4, FA: 1.8 }
+      },
+      {
+        id: "q6", type: "ab", phase: "현실적 트레이드오프",
+        title: "시간을 위해 얼마만큼의 보상을 포기할 수 있나요?",
+        aName: "더 빠른 자산 축적", a: [
+          "월 가처분소득 620만 원", "주 50시간",
+          "평일 저녁 약속은 주 1회 정도"
+        ],
+        bName: "더 많은 생활 시간", b: [
+          "월 가처분소득 470만 원", "주 36시간",
+          "평일 저녁과 주말을 대부분 자유롭게 사용"
+        ],
+        aVec: { BD: 1.8, SO: -0.3 }, bVec: { BD: -2.0, SO: 0.1 }
+      },
+      {
+        id: "q7", type: "ab", phase: "현실적 트레이드오프",
+        title: "전문성을 쌓는 방식은?",
+        aName: "깊은 축적", a: [
+          "같은 분야에서 7년 이상", "평판과 네트워크가 누적",
+          "변화는 적지만 대체하기 어려운 전문가가 됨"
+        ],
+        bName: "넓은 탐색", b: [
+          "2~3년마다 분야와 역할 확장", "전문성은 분산될 수 있음",
+          "새로운 시장에 빠르게 적응"
+        ],
+        aVec: { RM: -1.8, SO: -0.3 }, bVec: { RM: 1.9, SO: 0.3 }
+      },
+      {
+        id: "q8", type: "ab", phase: "현실적 트레이드오프",
+        title: "지원 체계와 독립성 중 무엇을 택하겠어요?",
+        aName: "조직의 지원", a: [
+          "전문 팀과 예산을 활용", "중요한 결정은 협의 필요",
+          "실패 비용을 조직이 흡수"
+        ],
+        bName: "작은 독립 구조", b: [
+          "자원과 인력은 제한적", "의사결정 속도가 빠름",
+          "성과와 실패가 모두 내 몫"
+        ],
+        aVec: { FA: -1.7, SO: -0.6 }, bVec: { FA: 1.8, SO: 0.5 }
+      },
+      {
+        id: "q9", type: "ab", phase: "현실적 트레이드오프",
+        title: "평온함과 가시적 성취가 충돌한다면?",
+        aName: "평온한 일상", a: [
+          "갈등과 긴급 상황이 드묾", "성과는 눈에 크게 띄지 않음",
+          "퇴근 후 업무 생각이 거의 남지 않음"
+        ],
+        bName: "가시적 성과", b: [
+          "중요한 의사결정과 갈등이 잦음", "성과가 직함과 보상으로 연결",
+          "일이 머릿속에 오래 남을 수 있음"
+        ],
+        aVec: { BD: -1.9 }, bVec: { BD: 1.9 }
+      },
+      {
+        id: "q10", type: "ab", phase: "현실적 트레이드오프",
+        title: "장소 자유를 위해 기반 축적을 늦출 수 있나요?",
+        aName: "고정된 좋은 기반", a: [
+          "서울 한 지역에 장기 거주", "주거와 인간관계가 안정적",
+          "해외 장기 체류는 어려움"
+        ],
+        bName: "이동 가능한 생활", b: [
+          "집과 관계의 안정성은 낮음", "매년 2~3개월 다른 도시 체류",
+          "생활 기반의 축적 속도는 느림"
+        ],
+        aVec: { RM: -1.9, SO: -0.3 }, bVec: { RM: 2.0, SO: 0.2 }
+      },
+      {
+        id: "q11", type: "ab", phase: "현실적 트레이드오프",
+        title: "성공 확률과 성공 크기 중 무엇을 택하겠어요?",
+        aName: "높은 성공 확률", a: [
+          "성공 가능성 80%", "성공 시 소득 20% 증가",
+          "실패해도 손실이 작음"
+        ],
+        bName: "큰 성공 가능성", b: [
+          "성공 가능성 35%", "성공 시 소득 2배 이상",
+          "실패하면 1년 정도 회복 필요"
+        ],
+        aVec: { SO: -2.0 }, bVec: { SO: 2.0 }
+      },
+      {
+        id: "q12", type: "ab", phase: "현실적 트레이드오프",
+        title: "일정의 자유와 예측 가능성은 다릅니다.",
+        aName: "고정된 예측 가능성", a: [
+          "매일 9시~18시", "일정 변경은 거의 없음",
+          "시간을 직접 정할 수는 없음"
+        ],
+        bName: "자유롭지만 유동적", b: [
+          "근무시간을 직접 정함", "업무량에 따라 일정이 흔들림",
+          "갑자기 바쁜 주가 생길 수 있음"
+        ],
+        aVec: { FA: -1.4, SO: -0.4 }, bVec: { FA: 1.6, SO: 0.3 }
+      },
+      {
+        id: "q13", type: "ab", phase: "현실적 트레이드오프",
+        title: "지금의 만족과 미래의 도약 중 무엇을 택하겠어요?",
+        aName: "현재의 충분함", a: [
+          "현재 생활에 만족할 여유", "주 4일 또는 짧은 근무",
+          "5년 뒤 소득 증가는 제한적"
+        ],
+        bName: "미래의 도약", b: [
+          "3년간 높은 업무 밀도", "생활의 여유가 크게 줄어듦",
+          "성공 시 선택권과 자산이 빠르게 증가"
+        ],
+        aVec: { BD: -2.0, SO: -0.2 }, bVec: { BD: 1.8, SO: 0.6 }
+      },
+      {
+        id: "q14", type: "ab", phase: "현실적 트레이드오프",
+        title: "관계의 형태를 고른다면?",
+        aName: "오래된 소수 관계", a: [
+          "같은 동료·친구와 깊은 관계", "새로운 사람은 적게 만남",
+          "소속감과 신뢰가 큼"
+        ],
+        bName: "넓고 유동적인 관계", b: [
+          "다양한 도시와 업계의 사람을 만남", "관계가 자주 바뀜",
+          "새로운 기회와 자극이 많음"
+        ],
+        aVec: { RM: -1.6 }, bVec: { RM: 1.6 }
+      },
+      {
+        id: "q15", type: "ab", phase: "현실적 트레이드오프",
+        title: "책임을 줄이면 영향력도 줄어듭니다.",
+        aName: "제한된 책임", a: [
+          "정해진 범위에서 높은 완성도", "최종 의사결정은 리더가 담당",
+          "실패가 개인에게 집중되지 않음"
+        ],
+        bName: "큰 영향력", b: [
+          "방향과 자원을 직접 결정", "결과에 대한 최종 책임",
+          "성과가 크면 권한도 빠르게 확대"
+        ],
+        aVec: { FA: -1.5, BD: -0.4 }, bVec: { FA: 1.4, BD: 0.8 }
+      },
+      {
+        id: "q16", type: "ab", phase: "현실적 트레이드오프",
+        title: "도시 생활의 방식은?",
+        aName: "익숙한 중심지", a: [
+          "익숙한 문화와 인프라", "높은 주거비를 감수",
+          "커리어와 관계를 한곳에 축적"
+        ],
+        bName: "새로운 도시들", b: [
+          "주거 수준과 환경이 자주 달라짐", "정착 자산은 늦게 쌓임",
+          "여러 도시에서 장기간 살아봄"
+        ],
+        aVec: { RM: -1.9 }, bVec: { RM: 1.9 }
+      },
+      {
+        id: "q17", type: "ab", phase: "현실적 트레이드오프",
+        title: "소득이 같다면 어떤 일을 원하나요?",
+        aName: "명확하고 익숙한 일", a: [
+          "업무 범위가 안정적", "숙련으로 실수가 줄어듦",
+          "새로운 문제는 드묾"
+        ],
+        bName: "계속 새로운 일", b: [
+          "매번 다른 문제 해결", "학습과 시행착오가 많음",
+          "역할 경계가 자주 바뀜"
+        ],
+        aVec: { SO: -0.6, RM: -1.1 }, bVec: { SO: 0.4, RM: 1.3 }
+      },
+      {
+        id: "q18", type: "ab", phase: "현실적 트레이드오프",
+        title: "업무 종료 후 어떤 상태가 남아야 하나요?",
+        aName: "에너지가 남는 하루", a: [
+          "업무 난도와 책임이 보통", "퇴근 후 운동·사교 가능",
+          "성취감은 적당함"
+        ],
+        bName: "모두 쓴 하루", b: [
+          "어려운 문제를 깊게 해결", "퇴근 후 회복이 필요",
+          "강한 성취감과 몰입"
+        ],
+        aVec: { BD: -2.0 }, bVec: { BD: 2.0 }
+      },
+      {
+        id: "q19", type: "ab", phase: "현실적 트레이드오프",
+        title: "실패했을 때의 대가를 어떻게 볼까요?",
+        aName: "작은 실패", a: [
+          "실패해도 경력과 자산 손실이 작음", "대신 큰 도약도 제한",
+          "생활 수준을 안정적으로 유지"
+        ],
+        bName: "회복 가능한 큰 도전", b: [
+          "실패 시 1~2년의 손실 가능", "성공하면 삶의 선택권이 크게 증가",
+          "위험을 직접 관리"
+        ],
+        aVec: { SO: -2.1 }, bVec: { SO: 2.1 }
+      },
+      {
+        id: "q20", type: "ab", phase: "현실적 트레이드오프",
+        title: "일을 쉬는 방식도 선택입니다.",
+        aName: "정해진 휴식", a: [
+          "매주 같은 날 휴무", "장기 휴가는 승인 필요",
+          "업무가 쉬는 날 침범하지 않음"
+        ],
+        bName: "직접 조정하는 휴식", b: [
+          "한가할 때 길게 쉴 수 있음", "바쁠 때 휴무가 밀릴 수 있음",
+          "휴식 계획도 본인이 책임"
+        ],
+        aVec: { FA: -1.5, SO: -0.3 }, bVec: { FA: 1.6, SO: 0.2 }
+      },
+      {
+        id: "q21", type: "ab", phase: "현실적 트레이드오프",
+        title: "한 분야의 이름과 여러 삶의 경험 중에서는?",
+        aName: "한 분야의 이름", a: [
+          "분명한 직업 정체성", "업계에서 높은 인지도",
+          "다른 분야로 이동하기는 어려움"
+        ],
+        bName: "여러 역할의 경험", b: [
+          "정체성은 한 단어로 설명하기 어려움", "다양한 분야와 프로젝트",
+          "이동성과 적응력이 높음"
+        ],
+        aVec: { RM: -1.6, BD: 0.5 }, bVec: { RM: 1.7, BD: -0.1 }
+      },
+      {
+        id: "q22", type: "ab", phase: "현실적 트레이드오프",
+        title: "규칙과 속도가 충돌한다면?",
+        aName: "검증된 절차", a: [
+          "의사결정이 느리지만 실수 위험이 낮음", "역할과 책임이 명확",
+          "개인의 재량은 제한적"
+        ],
+        bName: "빠른 실행", b: [
+          "불완전해도 먼저 시도", "역할 경계가 유동적",
+          "실수와 수정 비용을 감수"
+        ],
+        aVec: { FA: -1.5, SO: -0.5 }, bVec: { FA: 1.2, SO: 0.6 }
+      },
+      {
+        id: "q23", type: "ab", phase: "현실적 트레이드오프",
+        title: "성취를 인정받는 방식은?",
+        aName: "조용한 만족", a: [
+          "외부에서 크게 드러나지 않음", "내 기준으로 충분한 완성도",
+          "경쟁과 비교가 적음"
+        ],
+        bName: "명확한 승부", b: [
+          "순위와 성과가 공개", "보상과 지위가 결과에 연결",
+          "경쟁 압박을 감수"
+        ],
+        aVec: { BD: -1.7 }, bVec: { BD: 1.7 }
+      },
+      {
+        id: "q24", type: "ab", phase: "현실적 트레이드오프",
+        title: "좋은 동료와 독립성 중 무엇을 먼저 지키나요?",
+        aName: "좋은 팀과 함께", a: [
+          "신뢰하는 동료와 장기 협업", "일정과 기준은 팀에 맞춤",
+          "큰 프로젝트를 함께 수행"
+        ],
+        bName: "혼자 결정", b: [
+          "협업 자원은 제한적", "일정과 기준을 스스로 결정",
+          "작지만 내 방식대로 완결"
+        ],
+        aVec: { FA: -1.1, RM: -0.5 }, bVec: { FA: 1.4, RM: 0.2 }
+      }
+    ];
+
+    const consistencyQuestions = [
+      {
+        id: "c1", type: "ab", phase: "일관성 확인",
+        title: "일하는 방식만 놓고 다시 고른다면?",
+        aName: "내가 정하는 방식", a: [
+          "업무 목표와 순서를 직접 설정", "필요한 기준도 스스로 만듦",
+          "잘못된 판단의 책임도 직접 부담"
+        ],
+        bName: "검증된 방식", b: [
+          "목표와 기준이 이미 명확함", "지원과 피드백을 빠르게 받음",
+          "재량은 제한적"
+        ],
+        aVec: { FA: 1.8 }, bVec: { FA: -1.8 },
+        mirrorOf: "q1", mirrorMap: { A: "B", B: "A" }
+      },
+      {
+        id: "c2", type: "ab", phase: "일관성 확인",
+        title: "같은 내용을 다른 표현으로 묻습니다.",
+        aName: "큰 가능성", a: [
+          "결과가 좋으면 보상이 크게 증가", "부진한 달의 수입 감소",
+          "미래 생활 수준을 예측하기 어려움"
+        ],
+        bName: "확실한 기반", b: [
+          "보상 증가 폭은 제한적", "매달 비슷한 생활 수준",
+          "장기 계획을 세우기 쉬움"
+        ],
+        aVec: { SO: 2.0 }, bVec: { SO: -2.0 },
+        mirrorOf: "q2", mirrorMap: { A: "B", B: "A" }
+      },
+      {
+        id: "c3", type: "ab", phase: "일관성 확인",
+        title: "성과와 회복 중 다시 하나를 택하세요.",
+        aName: "빠른 성장", a: [
+          "업무 밀도가 높음", "성과와 권한이 빠르게 증가",
+          "일 밖의 에너지는 적게 남음"
+        ],
+        bName: "회복 가능한 속도", b: [
+          "성장 속도는 보통", "퇴근 후 생활을 유지",
+          "장기간 같은 리듬으로 지속"
+        ],
+        aVec: { BD: 2.0 }, bVec: { BD: -2.0 },
+        mirrorOf: "q3", mirrorMap: { A: "B", B: "A" }
+      },
+      {
+        id: "c4", type: "ab", phase: "일관성 확인",
+        title: "생활 기반의 형태를 다시 고른다면?",
+        aName: "이동하며 확장", a: [
+          "새로운 도시와 환경", "관계와 자산은 분산될 수 있음",
+          "경험과 선택지가 넓어짐"
+        ],
+        bName: "정착하며 축적", b: [
+          "한 지역에 깊은 기반", "관계와 자산이 오래 누적",
+          "환경 변화는 적음"
+        ],
+        aVec: { RM: 2.0 }, bVec: { RM: -2.0 },
+        mirrorOf: "q4", mirrorMap: { A: "B", B: "A" }
+      }
+    ];
+
+    const questions = [...maxDiffSets, ...abQuestions, ...consistencyQuestions];
+
+    const TYPES = {
+      SFBR: {
+        name: "안정 생활 설계자",
+        summary: "예측 가능한 기반과 명확한 구조 안에서, 일 밖의 삶과 장기적인 정착을 지키는 전략입니다.",
+        fits: ["규칙적인 근무와 명확한 역할", "장기 고용과 안정적인 보상", "한 도시·분야에서 쌓이는 전문성"]
+      },
+      SFBM: {
+        name: "유연한 생활 설계자",
+        summary: "경제와 업무 구조는 안정적으로 유지하되, 시간과 장소에서는 새로운 경험을 확보하려는 전략입니다.",
+        fits: ["안정적 조직 안의 해외·원격 기회", "휴가와 이동성이 보장된 전문직", "예측 가능한 프로젝트 기반 업무"]
+      },
+      SFDR: {
+        name: "체계적 성취가",
+        summary: "검증된 조직과 안정적 기반을 활용해 높은 성과와 전문성을 오래 축적하는 전략입니다.",
+        fits: ["승진 경로가 분명한 전문 조직", "성과 기준과 자원이 명확한 환경", "한 분야의 장기 전문가 트랙"]
+      },
+      SFDM: {
+        name: "이동형 전문 성취가",
+        summary: "조직의 지원과 안정성을 바탕으로 높은 성취를 추구하면서도 새로운 시장과 역할을 경험하려는 전략입니다.",
+        fits: ["글로벌 기업의 순환·파견 직무", "다국가 프로젝트형 전문직", "체계가 있는 고성장 조직"]
+      },
+      SABR: {
+        name: "독립 기반 설계자",
+        summary: "경제적 안전과 정착 기반은 지키되, 일하는 방식과 시간에는 높은 자율성을 원하는 전략입니다.",
+        fits: ["안정적 고객 기반의 1인 전문업", "장기 계약형 프리랜스", "작고 예측 가능한 소규모 사업"]
+      },
+      SABM: {
+        name: "자유 생활 설계자",
+        summary: "안정적인 생활 기반 위에서 시간과 장소의 자유를 크게 확보하며, 과도한 성취 경쟁은 피하는 전략입니다.",
+        fits: ["원격 전문직과 장기 계약", "자동화된 소규모 수익 구조", "계절·지역 이동이 가능한 포트폴리오 커리어"]
+      },
+      SADR: {
+        name: "자율적 구축가",
+        summary: "안정성을 완전히 버리지는 않지만, 높은 결정권과 성취를 통해 자기 자산과 전문성을 깊게 구축하는 전략입니다.",
+        fits: ["자율성이 높은 핵심 전문가", "안정적 현금흐름을 가진 사업 운영", "조직 내 독립 사업부·신사업 리드"]
+      },
+      SADM: {
+        name: "독립 확장 설계자",
+        summary: "생활의 안전망을 마련한 뒤, 높은 자율성과 성취, 이동성을 동시에 확장하려는 전략입니다.",
+        fits: ["복수 고객 기반의 고숙련 프리랜스", "원격 기반 글로벌 사업", "안전망을 둔 단계적 창업"]
+      },
+      OFBR: {
+        name: "기회형 생활 실험가",
+        summary: "새로운 기회는 받아들이되, 명확한 역할과 충분한 회복, 생활 기반의 안정감을 함께 원하는 전략입니다.",
+        fits: ["보호장치가 있는 사내 신사업", "성과급이 있으나 근무 구조가 명확한 직무", "기회가 많은 대형 조직"]
+      },
+      OFBM: {
+        name: "조직형 탐험가",
+        summary: "조직의 체계와 생활 여유를 활용하면서, 다양한 시장·도시·역할을 경험하려는 전략입니다.",
+        fits: ["순환보직과 해외 프로젝트", "다양한 고객을 만나는 컨설팅 지원 직무", "근무제도가 좋은 글로벌 조직"]
+      },
+      OFDR: {
+        name: "체계적 도전자",
+        summary: "검증된 구조와 지원을 활용해 높은 목표와 보상 상한에 도전하며, 한 분야에 강한 기반을 남기는 전략입니다.",
+        fits: ["성과급과 승진이 명확한 대기업·전문조직", "고성과 영업·투자·전문 트랙", "강한 브랜드 안에서의 성장"]
+      },
+      OFDM: {
+        name: "글로벌 성취가",
+        summary: "조직 자원을 활용해 높은 성과와 기회를 추구하고, 시장과 국가를 넘나드는 확장을 원하는 전략입니다.",
+        fits: ["글로벌 전략·사업개발", "해외 파견과 고성과 프로젝트", "빠르게 성장하는 다국적 기업"]
+      },
+      OABR: {
+        name: "독립 사업 설계자",
+        summary: "높은 기회와 자율성을 추구하지만, 관계·전문성·자산은 한곳에 깊게 축적하려는 전략입니다.",
+        fits: ["지역 기반 전문 사업", "개인 브랜드와 장기 고객망", "한 분야에서 확장하는 창업"]
+      },
+      OABM: {
+        name: "자유 기회 추적가",
+        summary: "높은 상한과 자율성, 이동성을 중시하며, 일은 삶을 넓히는 수단이어야 한다고 보는 전략입니다.",
+        fits: ["글로벌 프리랜스", "프로젝트형 창업과 디지털 노마드", "다수의 실험을 병행하는 포트폴리오 커리어"]
+      },
+      OADR: {
+        name: "자율적 확장가",
+        summary: "위험을 감수하고 결정권을 확보해 큰 성과를 만들며, 한 분야의 자산과 영향력을 깊게 키우는 전략입니다.",
+        fits: ["고성장 창업과 사업 운영", "파트너·임원형 역할", "전문성을 자산화하는 개인 브랜드"]
+      },
+      OADM: {
+        name: "자유 개척자",
+        summary: "기회, 자율성, 성취, 탐색을 모두 강하게 선호하며 높은 변동과 책임을 감수하는 개척 전략입니다.",
+        fits: ["연속 창업과 신사업", "글로벌 고성장 프로젝트", "높은 선택권을 목표로 한 집중 성장기"]
+      }
+    };
+
+    const state = {
+      index: 0,
+      answers: {},
+      constraints: {},
+      started: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const intro = $("intro");
+    const quiz = $("quiz");
+    const result = $("result");
+    const quizBody = $("quizBody");
+    const nextBtn = $("nextBtn");
+    const backBtn = $("backBtn");
+
+    function saveState() {
+      localStorage.setItem("lifeStrategy16State", JSON.stringify(state));
+    }
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("lifeStrategy16State"));
+        if (!saved || typeof saved !== "object") return false;
+        Object.assign(state, saved);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function clearState() {
+      localStorage.removeItem("lifeStrategy16State");
+    }
+
+    function collectConstraints() {
+      state.constraints = {
+        "월 최소 필요소득": $("minIncome").value,
+        "최대 주당 노동시간": $("maxHours").value,
+        "소득 변동 허용": $("variance").value,
+        "야간·주말 근무": $("weekend").value
+      };
+    }
+
+    function startQuiz(resume = false) {
+      if (!resume) {
+        collectConstraints();
+        state.started = true;
+        state.index = 0;
+        state.answers = {};
+      }
+      intro.classList.add("hidden");
+      result.classList.add("hidden");
+      quiz.classList.remove("hidden");
+      $("resetTop").classList.remove("hidden");
+      renderQuestion();
+      saveState();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderQuestion() {
+      const q = questions[state.index];
+      const answered = state.answers[q.id];
+
+      $("phaseLabel").textContent = q.phase;
+      $("counter").textContent = `${state.index + 1} / ${questions.length}`;
+      $("progressFill").style.width = `${((state.index + 1) / questions.length) * 100}%`;
+      backBtn.disabled = state.index === 0;
+      const ready = canProceed(q);
+      nextBtn.textContent = state.index === questions.length - 1
+        ? (ready ? "결과 보기" : "선택을 완료하세요")
+        : (ready ? "다음" : (q.type === "maxdiff" ? "두 항목을 선택하세요" : "하나를 선택하세요"));
+      nextBtn.disabled = !ready;
+
+      if (q.type === "maxdiff") renderMaxDiff(q, answered);
+      else renderAB(q, answered);
+    }
+
+    function renderMaxDiff(q, answered) {
+      quizBody.innerHTML = `
+        <div class="question-kicker">가치 비교 · 가장 중요 1개 + 가장 덜 중요 1개</div>
+        <h2 class="question-title">${q.title}</h2>
+        <p class="question-desc">${q.desc}</p>
+        <div class="maxdiff-grid">
+          ${q.items.map(key => {
+            const item = VALUE_ITEMS[key];
+            const best = answered?.best === key;
+            const worst = answered?.worst === key;
+            return `
+              <article class="value-card ${best ? "best" : ""} ${worst ? "worst" : ""}" data-key="${key}">
+                <div>
+                  <div class="value-title">${item.title}</div>
+                  <div class="value-copy">${item.copy}</div>
+                </div>
+                <div class="pick-row">
+                  <button class="pick best-pick ${best ? "active" : ""}" data-action="best" data-key="${key}" type="button">가장 중요</button>
+                  <button class="pick worst-pick ${worst ? "active" : ""}" data-action="worst" data-key="${key}" type="button">가장 덜 중요</button>
+                </div>
+              </article>`;
+          }).join("")}
+        </div>
+      `;
+
+      quizBody.querySelectorAll(".pick").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const action = btn.dataset.action;
+          const key = btn.dataset.key;
+          const current = state.answers[q.id] || { best: null, worst: null };
+
+          if (action === "best") {
+            current.best = current.best === key ? null : key;
+            if (current.worst === key) current.worst = null;
+          } else {
+            current.worst = current.worst === key ? null : key;
+            if (current.best === key) current.best = null;
+          }
+
+          state.answers[q.id] = current;
+          if (!current.best && !current.worst) delete state.answers[q.id];
+          saveState();
+          renderQuestion();
+        });
+      });
+    }
+
+    function renderAB(q, answered) {
+      quizBody.innerHTML = `
+        <div class="question-kicker">${q.phase} · 더 원하는 삶 하나를 선택</div>
+        <h2 class="question-title">${q.title}</h2>
+        <p class="question-desc">현재 가능한 선택이 아니라, 두 조건 중 어느 삶을 더 원하게 될지를 기준으로 답하세요.</p>
+        <div class="ab-grid">
+          ${packageHTML("A", q.aName, q.a, answered === "A")}
+          ${packageHTML("B", q.bName, q.b, answered === "B")}
+        </div>
+      `;
+
+      quizBody.querySelectorAll(".package-card").forEach(card => {
+        card.addEventListener("click", () => {
+          state.answers[q.id] = card.dataset.choice;
+          saveState();
+          renderQuestion();
+        });
+      });
+    }
+
+    function packageHTML(letter, name, items, selected) {
+      return `
+        <button class="package-card ${selected ? "selected" : ""}" data-choice="${letter}" type="button">
+          <div class="package-head">
+            <div>
+              <div class="package-name">${name}</div>
+            </div>
+            <div class="package-letter">${letter}</div>
+          </div>
+          <div class="package-items">
+            ${items.map(item => `<div class="package-item">${item}</div>`).join("")}
+          </div>
+        </button>`;
+    }
+
+    function canProceed(q) {
+      const answer = state.answers[q.id];
+      if (!answer) return false;
+      if (q.type === "maxdiff") return Boolean(answer.best && answer.worst && answer.best !== answer.worst);
+      return answer === "A" || answer === "B";
+    }
+
+    function nextQuestion() {
+      const q = questions[state.index];
+      if (!canProceed(q)) return;
+      if (state.index < questions.length - 1) {
+        state.index += 1;
+        saveState();
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        showResult();
+      }
+    }
+
+    function previousQuestion() {
+      if (state.index <= 0) return;
+      state.index -= 1;
+      saveState();
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function addVector(target, vector, multiplier = 1) {
+      for (const axis of Object.keys(AXES)) {
+        target[axis] += (vector?.[axis] || 0) * multiplier;
+      }
+    }
+
+    function calculateScores() {
+      const raw = { SO: 0, FA: 0, BD: 0, RM: 0 };
+      const valueRaw = {};
+
+      for (const q of maxDiffSets) {
+        const ans = state.answers[q.id];
+        if (!ans?.best || !ans?.worst) continue;
+        addVector(raw, VALUE_ITEMS[ans.best].vector, 0.9);
+        addVector(raw, VALUE_ITEMS[ans.worst].vector, -0.9);
+        valueRaw[ans.best] = (valueRaw[ans.best] || 0) + 2;
+        valueRaw[ans.worst] = (valueRaw[ans.worst] || 0) - 2;
+      }
+
+      for (const q of [...abQuestions, ...consistencyQuestions]) {
+        const ans = state.answers[q.id];
+        if (ans === "A") addVector(raw, q.aVec);
+        if (ans === "B") addVector(raw, q.bVec);
+      }
+
+      const normalized = {};
+      const scales = { SO: 15, FA: 15, BD: 15, RM: 15 };
+      for (const axis of Object.keys(AXES)) {
+        normalized[axis] = Math.round(50 + Math.tanh(raw[axis] / scales[axis]) * 45);
+      }
+
+      const rankedValues = Object.entries(valueRaw)
+        .sort((a, b) => b[1] - a[1])
+        .map(([key, score]) => ({ key, score, ...VALUE_ITEMS[key] }));
+
+      return { raw, normalized, rankedValues };
+    }
+
+    function determineType(scores) {
+      let code = "";
+      for (const axis of ["SO", "FA", "BD", "RM"]) {
+        code += scores[axis] >= 50 ? AXES[axis].rightCode : AXES[axis].leftCode;
+      }
+      return code;
+    }
+
+    function getConsistency() {
+      let matched = 0;
+      let total = 0;
+      for (const q of consistencyQuestions) {
+        const base = state.answers[q.mirrorOf];
+        const current = state.answers[q.id];
+        if (!base || !current) continue;
+        total += 1;
+        if (q.mirrorMap[current] === base) matched += 1;
+      }
+      return { matched, total, pct: total ? Math.round((matched / total) * 100) : 0 };
+    }
+
+    function buildConflict(scores) {
+      const s = scores.SO;
+      const a = scores.FA;
+      const d = scores.BD;
+      const m = scores.RM;
+
+      if (a >= 62 && s <= 40) {
+        return "높은 자율성과 기회를 강하게 원합니다. 반면 안전장치가 약한 환경에서는 선택권이 오히려 불안과 과부하로 바뀔 수 있으므로, 현금흐름이나 장기 고객 같은 최소 기반이 중요합니다.";
+      }
+      if (a >= 62 && s < 50) {
+        return "스스로 결정하고 싶어 하지만 경제적 변동도 어느 정도 감수하는 편입니다. 자율성을 확보한 뒤 책임과 운영 부담이 예상보다 커지지 않도록 구조화가 필요합니다.";
+      }
+      if (a >= 62 && s >= 60) {
+        return "높은 자율성과 높은 안정성을 동시에 원합니다. 두 조건은 자연스럽게 함께 주어지지 않으므로, 안정적 계약·전문 자격·반복 고객처럼 ‘자율성을 지탱하는 기반’을 먼저 만들어야 합니다.";
+      }
+      if (d >= 62 && scores.BD >= 62 && m >= 62) {
+        return "큰 성취와 다양한 경험을 동시에 원합니다. 하나를 깊게 축적하는 시간이 부족해질 수 있으므로, 이동하더라도 계속 누적되는 핵심 전문축 하나가 필요합니다.";
+      }
+      if (d >= 62 && s >= 62) {
+        return "높은 성취를 원하면서 실패 비용은 낮추고 싶어 합니다. 큰 도전 자체보다 강한 조직·브랜드·자본을 활용하는 방식이 더 잘 맞을 가능성이 큽니다.";
+      }
+      if (scores.BD <= 38 && scores.SO >= 62) {
+        return "높은 기회와 보상 상한을 원하지만 생활의 여유도 강하게 지키고 싶어 합니다. 노동시간을 늘리는 성장보다 시스템, 자본, 전문 단가를 통한 레버리지가 중요합니다.";
+      }
+      if (m >= 62 && s >= 62) {
+        return "이동성과 안정성을 동시에 원합니다. 정규 고용의 장소 자유, 장기 원격 계약, 복수 지역 기반처럼 ‘움직여도 깨지지 않는 구조’를 설계해야 합니다.";
+      }
+      if (Math.abs(scores.SO - 50) < 7 && Math.abs(scores.FA - 50) < 7) {
+        return "안정과 기회, 구조와 자율 사이의 선호가 모두 경계에 가깝습니다. 하나의 고정 유형보다 시기와 조건에 따라 전략을 바꾸는 편이며, 결과값보다 실제 조건의 구체성이 선택을 좌우합니다.";
+      }
+      return "뚜렷하게 충돌하는 한 쌍보다는 여러 가치를 비교적 균형 있게 조정하는 편입니다. 다만 실제 선택에서는 가장 강한 두 축을 먼저 지키고, 나머지는 충분점 수준으로 낮추는 편이 현실적입니다.";
+    }
+
+    function showResult() {
+      const { normalized, rankedValues } = calculateScores();
+      const code = determineType(normalized);
+      const type = TYPES[code];
+      const consistency = getConsistency();
+      const boundaryAxes = Object.values(normalized).filter(v => Math.abs(v - 50) < 8).length;
+
+      $("typeCode").textContent = code;
+      $("typeName").textContent = type.name;
+      $("typeSummary").textContent = type.summary;
+
+      $("axisList").innerHTML = Object.entries(AXES).map(([key, axis]) => {
+        const right = normalized[key];
+        const left = 100 - right;
+        return `
+          <div class="axis-row">
+            <div class="axis-side">${axis.left} ${left}</div>
+            <div>
+              <div class="axis-track">
+                <div class="axis-mid"></div>
+                <div class="axis-dot" style="left:${right}%"></div>
+              </div>
+              <div class="axis-values"><span>${axis.leftCode}</span><span>${axis.rightCode}</span></div>
+            </div>
+            <div class="axis-side right">${right} ${axis.right}</div>
+          </div>`;
+      }).join("");
+
+      const topValues = rankedValues.filter(v => v.score > 0).slice(0, 3);
+      $("valueTags").innerHTML = (topValues.length ? topValues : rankedValues.slice(0, 3))
+        .map(v => `<span class="tag">${v.title}</span>`).join("");
+      $("valueExplain").textContent = topValues.length
+        ? "MaxDiff 선택에서 반복적으로 지킨 가치입니다. 유형이 같더라도 이 우선순위에 따라 실제 삶의 설계는 달라집니다."
+        : "핵심 가치의 차이가 크지 않습니다. 구체적인 조건과 시기에 따라 우선순위가 달라질 가능성이 큽니다.";
+
+      $("conflictText").textContent = buildConflict(normalized);
+      $("fitList").innerHTML = type.fits.map(item => `<li>${item}</li>`).join("");
+
+      const constraints = Object.entries(state.constraints || {}).filter(([, value]) => value);
+      $("constraintResult").innerHTML = constraints.length
+        ? constraints.map(([label, value]) => `<div><strong>${label}</strong> · ${value}</div>`).join("")
+        : "<div>입력한 현실 조건이 없습니다.</div>";
+
+      $("consistencyPct").textContent = `${consistency.pct}%`;
+      $("boundaryCount").textContent = `${boundaryAxes}개`;
+      $("reliabilityText").textContent =
+        consistency.pct >= 75 ? "응답 방향이 비교적 일관적입니다." :
+        consistency.pct >= 50 ? "일부 축은 상황에 따라 달라집니다." :
+        "선호가 유동적이거나 문항 조건에 민감합니다.";
+
+      quiz.classList.add("hidden");
+      result.classList.remove("hidden");
+      state.started = false;
+      saveState();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetAll() {
+      if (!confirm("모든 응답을 지우고 처음부터 시작할까요?")) return;
+      clearState();
+      state.index = 0;
+      state.answers = {};
+      state.constraints = {};
+      state.started = false;
+      $("minIncome").value = "";
+      $("maxHours").value = "";
+      $("variance").value = "";
+      $("weekend").value = "";
+      quiz.classList.add("hidden");
+      result.classList.add("hidden");
+      intro.classList.remove("hidden");
+      $("resetTop").classList.add("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function copyResult() {
+      const code = $("typeCode").textContent;
+      const name = $("typeName").textContent;
+      const axisText = [...document.querySelectorAll(".axis-row")]
+        .map(row => row.innerText.replace(/\n+/g, " ").trim())
+        .join("\n");
+      const text = `[Life Strategy 16]\n${code} · ${name}\n\n${$("typeSummary").textContent}\n\n${axisText}\n\n핵심 가치: ${$("valueTags").innerText.replace(/\n/g, ", ")}`;
+      navigator.clipboard.writeText(text).then(() => showToast("결과를 복사했습니다."))
+        .catch(() => showToast("복사하지 못했습니다."));
+    }
+
+    function showToast(message) {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    $("startBtn").addEventListener("click", () => startQuiz(false));
+    nextBtn.addEventListener("click", nextQuestion);
+    backBtn.addEventListener("click", previousQuestion);
+    $("resetTop").addEventListener("click", resetAll);
+    $("restartBtn").addEventListener("click", resetAll);
+    $("copyBtn").addEventListener("click", copyResult);
+
+    const hasSaved = loadState();
+    if (hasSaved && state.started && Object.keys(state.answers || {}).length > 0) {
+      for (const [label, value] of Object.entries(state.constraints || {})) {
+        if (label === "월 최소 필요소득") $("minIncome").value = value;
+        if (label === "최대 주당 노동시간") $("maxHours").value = value;
+        if (label === "소득 변동 허용") $("variance").value = value;
+        if (label === "야간·주말 근무") $("weekend").value = value;
+      }
+      startQuiz(true);
+    }
+  </script>
+</body>
+</html>
