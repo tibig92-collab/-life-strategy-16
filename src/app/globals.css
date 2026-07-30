@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #f4f5f8;
+  --foreground: #15171d;
+  --card: #ffffff;
+  --card-foreground: #15171d;
+  --panel: rgba(255, 255, 255, 0.88);
+  --primary: #5056e6;
+  --primary-foreground: #ffffff;
+  --muted: #eef0f4;
+  --muted-foreground: #6d7280;
+  --border: #dde0e6;
+  --ring: #6b70f0;
+  --panel-shadow:
+    0 28px 90px -42px rgba(25, 31, 45, 0.28),
+    0 3px 12px rgba(25, 31, 45, 0.035);
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0d0f14;
+  --foreground: #f4f4f6;
+  --card: #171a21;
+  --card-foreground: #f4f4f6;
+  --panel: rgba(21, 24, 31, 0.9);
+  --primary: #8c90ff;
+  --primary-foreground: #11131a;
+  --muted: #222630;
+  --muted-foreground: #9da3b1;
+  --border: #2d323e;
+  --ring: #9ca0ff;
+  --panel-shadow:
+    0 30px 100px -38px rgba(0, 0, 0, 0.65),
+    0 1px 0 rgba(255, 255, 255, 0.025);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-panel: var(--panel);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --shadow-panel: var(--panel-shadow);
+  --font-sans:
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+}
+
+* {
+  border-color: var(--border);
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--background);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100svh;
+  margin: 0;
+  color: var(--foreground);
+  background:
+    radial-gradient(
+      circle at 12% -4%,
+      color-mix(in srgb, var(--primary) 14%, transparent),
+      transparent 31rem
+    ),
+    radial-gradient(
+      circle at 95% 12%,
+      color-mix(in srgb, #62d6b2 9%, transparent),
+      transparent 25rem
+    ),
+    var(--background);
+  font-family: var(--font-sans);
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+button,
+select {
+  font: inherit;
+}
+
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

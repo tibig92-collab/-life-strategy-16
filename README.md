@@ -6,6 +6,7 @@
 
 - `index.html`: 브라우저에서 바로 실행되는 v2 정적 프로토타입
 - `legacy/life_strategy_16_prototype_v2.html`: 전달받은 원본의 변경 없는 백업
+- `src/`: Next.js 서비스 전환본
 
 ## 검사 구조
 
@@ -23,13 +24,31 @@
 - 여유(B) ↔ 성취(D)
 - 정착(R) ↔ 탐색(M)
 
-## 정적 프로토타입 실행
+## Next.js 서비스 실행
+
+Node.js 20.9 이상이 필요합니다.
 
 ```bash
-python3 -m http.server 4173
+npm install
+npm run dev
 ```
 
-브라우저에서 `http://127.0.0.1:4173/`을 엽니다.
+기본 개발 주소는 `http://localhost:3000/`입니다.
+
+```bash
+npm test
+npm run typecheck
+npm run lint
+npm run build
+```
+
+## 정적 기준점 실행
+
+```bash
+python3 -m http.server 4180
+```
+
+브라우저에서 `http://127.0.0.1:4180/`을 엽니다.
 
 ## 원본 무결성
 
@@ -43,6 +62,19 @@ python3 -m http.server 4173
 
 - [레거시 구조와 계산 흐름](docs/legacy-analysis.md)
 - [확인된 한계](docs/known-limitations.md)
+- [서비스 아키텍처](docs/architecture.md)
+- [디자인 QA](design-qa.md)
+
+## 서비스 전환본의 특징
+
+- 질문 문구와 메타데이터를 `src/data`에 분리
+- 교체 가능한 `ScoringEngine` 인터페이스와 v1 휴리스틱 엔진
+- 타입, 축 강도, 핵심 가치, 내적 충돌을 분리한 결과 엔진
+- Zod 스키마 검증과 레거시 localStorage 마이그레이션
+- 모바일 고정 진행 컨트롤과 safe-area 대응
+- 라이트/다크 모드, 모션 감소, 명시적인 선택 상태
+- Web App Manifest와 Apple web-app 메타데이터
+- 문항·점수·저장 계약에 대한 단위 테스트
 
 ## 상태
 
