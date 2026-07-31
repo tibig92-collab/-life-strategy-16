@@ -59,7 +59,7 @@ export function AxisLegend({
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <div>
                   <div className="text-[11px] font-black text-foreground">
-                    {axis.leftCode}는 {axis.left}
+                    {axis.leftCode} 방향 · {axis.left}
                   </div>
                   <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
                     {axis.leftDefinition}
@@ -67,7 +67,7 @@ export function AxisLegend({
                 </div>
                 <div>
                   <div className="text-[11px] font-black text-foreground">
-                    {axis.rightCode}는 {axis.right}
+                    {axis.rightCode} 방향 · {axis.right}
                   </div>
                   <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
                     {axis.rightDefinition}
