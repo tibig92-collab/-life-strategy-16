@@ -5,22 +5,23 @@ import { cn } from "@/lib/utils";
 import type { ValueItem } from "@/types/assessment";
 
 interface MaxDiffCardProps {
-  value: ValueItem;
+  value: Pick<ValueItem, "id" | "title" | "description">;
   isBest: boolean;
   isWorst: boolean;
-  onBest: () => void;
-  onWorst: () => void;
+  selectionMode: "best" | "worst" | "complete";
+  onSelect: () => void;
 }
 
 export function MaxDiffCard({
   value,
   isBest,
   isWorst,
-  onBest,
-  onWorst,
+  selectionMode,
+  onSelect,
 }: MaxDiffCardProps) {
   const reducedMotion = useReducedMotion();
   const selected = isBest || isWorst;
+  const cannotSelect = selectionMode === "complete" || isBest;
 
   return (
     <motion.article
@@ -53,7 +54,7 @@ export function MaxDiffCard({
               ) : (
                 <Minus aria-hidden size={10} weight="bold" />
               )}
-              {isBest ? "가장 중요" : "가장 덜 중요"}
+              {isBest ? "먼저 지킴" : "먼저 양보"}
             </span>
           ) : null}
         </div>
@@ -62,33 +63,45 @@ export function MaxDiffCard({
         </p>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-2 rounded-[15px] bg-muted/75 p-1">
+      <div className="mt-5">
+        {selected ? (
+          <div
+            className={cn(
+              "flex min-h-11 items-center justify-center gap-2 rounded-[14px] text-[12px] font-black",
+              isBest
+                ? "bg-primary/10 text-primary"
+                : "bg-foreground/8 text-foreground",
+            )}
+          >
+            {isBest ? (
+              <Check aria-hidden size={15} weight="bold" />
+            ) : (
+              <Minus aria-hidden size={15} weight="bold" />
+            )}
+            {isBest ? "먼저 지킬 가치" : "먼저 양보할 가치"}
+          </div>
+        ) : selectionMode === "complete" ? (
+          <div className="flex min-h-11 items-center justify-center rounded-[14px] bg-muted/60 text-[11px] font-semibold text-muted-foreground">
+            이번 비교에서는 중간 우선순위
+          </div>
+        ) : (
         <button
           type="button"
-          onClick={onBest}
-          aria-pressed={isBest}
+          onClick={onSelect}
+          disabled={cannotSelect}
           className={cn(
-            "min-h-11 rounded-xl px-2 text-[12px] font-bold outline-none transition-[background-color,color,box-shadow,transform] focus-visible:ring-[3px] focus-visible:ring-ring/35 active:scale-[0.98]",
-            isBest
-              ? "bg-card text-primary shadow-sm"
-              : "text-muted-foreground hover:bg-card/65 hover:text-foreground",
+            "min-h-11 w-full rounded-[14px] px-3 text-[12px] font-black outline-none transition-[background-color,color,box-shadow,transform] focus-visible:ring-[3px] focus-visible:ring-ring/35 active:scale-[0.98]",
+            selectionMode === "best"
+              ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90"
+              : "bg-foreground text-background shadow-sm hover:bg-foreground/90",
+            cannotSelect && "cursor-not-allowed opacity-45",
           )}
         >
-          가장 중요
+          {selectionMode === "best"
+            ? "이 가치를 먼저 지키기"
+            : "이 가치를 먼저 양보하기"}
         </button>
-        <button
-          type="button"
-          onClick={onWorst}
-          aria-pressed={isWorst}
-          className={cn(
-            "min-h-11 rounded-xl px-2 text-[12px] font-bold outline-none transition-[background-color,color,box-shadow,transform] focus-visible:ring-[3px] focus-visible:ring-ring/35 active:scale-[0.98]",
-            isWorst
-              ? "bg-card text-foreground shadow-sm"
-              : "text-muted-foreground hover:bg-card/65 hover:text-foreground",
-          )}
-        >
-          가장 덜 중요
-        </button>
+        )}
       </div>
     </motion.article>
   );

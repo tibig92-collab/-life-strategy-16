@@ -47,6 +47,7 @@ export interface MaxDiffQuestion extends QuestionMetadata {
   questionType: "maxdiff";
   section: "maxdiff";
   optionIds: string[];
+  optionCopy: Record<string, Pick<ValueItem, "title" | "description">>;
 }
 
 export interface LifePackage {

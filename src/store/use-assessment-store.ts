@@ -106,7 +106,11 @@ export function isQuestionComplete(
   if (question.questionType === "maxdiff") {
     if (!answer || typeof answer === "string") return false;
     return Boolean(
-      answer.best && answer.worst && answer.best !== answer.worst,
+      answer.best &&
+        answer.worst &&
+        answer.best !== answer.worst &&
+        question.optionIds.includes(answer.best) &&
+        question.optionIds.includes(answer.worst),
     );
   }
   return answer === "A" || answer === "B";

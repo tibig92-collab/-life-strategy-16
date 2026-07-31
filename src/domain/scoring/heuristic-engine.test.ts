@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   CONSISTENCY_QUESTIONS,
+  MAXDIFF_QUESTIONS,
   PACKAGE_QUESTIONS,
   QUESTION_COUNT,
   QUESTIONS,
@@ -33,6 +34,23 @@ describe("assessment contracts", () => {
     );
     expect(PACKAGE_QUESTIONS).toHaveLength(24);
     expect(CONSISTENCY_QUESTIONS).toHaveLength(4);
+  });
+
+  it("keeps MaxDiff blocks distinct without near-duplicate option sets", () => {
+    const signatures = MAXDIFF_QUESTIONS.map((question) =>
+      [...question.optionIds].sort().join("|"),
+    );
+
+    expect(new Set(signatures)).toHaveLength(MAXDIFF_QUESTIONS.length);
+
+    for (let left = 0; left < MAXDIFF_QUESTIONS.length; left += 1) {
+      for (let right = left + 1; right < MAXDIFF_QUESTIONS.length; right += 1) {
+        const overlap = MAXDIFF_QUESTIONS[left].optionIds.filter((id) =>
+          MAXDIFF_QUESTIONS[right].optionIds.includes(id),
+        );
+        expect(overlap.length).toBeLessThanOrEqual(1);
+      }
+    }
   });
 
   it("requires different best and worst values to complete MaxDiff", () => {
@@ -114,16 +132,16 @@ describe("heuristic scoring", () => {
     ).toEqual({ matched: 1, total: 1, percentage: 100 });
   });
 
-  it("reproduces the legacy browser reference result", () => {
+  it("produces a deterministic reference result", () => {
     const answers: AssessmentAnswers = {
       m1: { best: "income_stability", worst: "autonomy" },
-      m2: { best: "time", worst: "upside" },
-      m3: { best: "structure", worst: "calm" },
-      m4: { best: "income_stability", worst: "time" },
+      m2: { best: "time", worst: "recognition" },
+      m3: { best: "time", worst: "calm" },
+      m4: { best: "structure", worst: "mobility" },
       m5: { best: "upside", worst: "autonomy" },
-      m6: { best: "structure", worst: "recognition" },
-      m7: { best: "belonging", worst: "mobility" },
-      m8: { best: "upside", worst: "autonomy" },
+      m6: { best: "income_stability", worst: "creativity" },
+      m7: { best: "time", worst: "creativity" },
+      m8: { best: "income_stability", worst: "recognition" },
     };
 
     for (const question of [
@@ -141,10 +159,10 @@ describe("heuristic scoring", () => {
 
     expect(result.typeCode).toBe("SFBR");
     expect(result.normalizedAxisScores).toEqual({
-      SO: 20,
-      FA: 12,
-      BD: 32,
-      RM: 17,
+      SO: 18,
+      FA: 14,
+      BD: 20,
+      RM: 18,
     });
     expect(result.consistency.percentage).toBe(0);
   });

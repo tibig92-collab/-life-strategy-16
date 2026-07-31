@@ -16,28 +16,235 @@ const sharedMetadata = {
   dependencies: [] as string[],
 };
 
-const maxDiffGroups = [
-  ["income_stability", "autonomy", "achievement", "mobility"],
-  ["time", "upside", "roots", "recognition"],
-  ["structure", "calm", "creativity", "mobility"],
-  ["income_stability", "time", "achievement", "belonging"],
-  ["upside", "autonomy", "calm", "roots"],
-  ["structure", "recognition", "creativity", "time"],
-  ["belonging", "mobility", "income_stability", "achievement"],
-  ["upside", "autonomy", "roots", "calm"],
-] as const;
+interface MaxDiffSeed {
+  title: string;
+  options: Array<{
+    id: string;
+    title: string;
+    description: string;
+  }>;
+}
 
-export const MAXDIFF_QUESTIONS: MaxDiffQuestion[] = maxDiffGroups.map(
-  (optionIds, index) => ({
+const maxDiffSeeds: MaxDiffSeed[] = [
+  {
+    title: "삶의 기반이 흔들릴 때, 무엇부터 지키겠어요?",
+    options: [
+      {
+        id: "income_stability",
+        title: "안정적인 월 소득",
+        description: "생활 수준이 크게 흔들리지 않는 경제 기반",
+      },
+      {
+        id: "autonomy",
+        title: "내 방식대로 결정",
+        description: "시간, 목표와 일하는 방식을 직접 선택하는 권한",
+      },
+      {
+        id: "achievement",
+        title: "높은 목표를 달성",
+        description: "어려운 결과를 만들며 빠르게 성장하는 경험",
+      },
+      {
+        id: "mobility",
+        title: "사는 곳을 바꿀 자유",
+        description: "도시와 국가를 옮기며 삶의 선택지를 넓히는 가능성",
+      },
+    ],
+  },
+  {
+    title: "좋은 일상이 유지되려면 무엇이 가장 중요할까요?",
+    options: [
+      {
+        id: "time",
+        title: "일 밖의 충분한 시간",
+        description: "회복, 취미와 관계에 쓸 수 있는 시간과 에너지",
+      },
+      {
+        id: "autonomy",
+        title: "업무 순서를 주도",
+        description: "해야 할 일의 우선순위와 진행 방식을 직접 결정",
+      },
+      {
+        id: "roots",
+        title: "한곳에 쌓이는 기반",
+        description: "관계, 전문성과 자산이 오래 누적되는 생활",
+      },
+      {
+        id: "recognition",
+        title: "인정받는 영향력",
+        description: "내 성과가 보이고 더 큰 결정에 영향을 미치는 위치",
+      },
+    ],
+  },
+  {
+    title: "시간과 관계, 경험 사이에서 우선순위를 정해보세요.",
+    options: [
+      {
+        id: "time",
+        title: "회복을 위한 여백",
+        description: "일을 마친 뒤에도 나와 사람들에게 쓸 힘이 남는 삶",
+      },
+      {
+        id: "calm",
+        title: "평온한 생활 리듬",
+        description: "긴장과 갈등이 적고 마음이 오래 소모되지 않는 상태",
+      },
+      {
+        id: "mobility",
+        title: "여러 도시에서의 경험",
+        description: "낯선 환경에 머물며 새로운 가능성을 발견하는 생활",
+      },
+      {
+        id: "belonging",
+        title: "오래 함께할 사람들",
+        description: "신뢰하는 관계와 공동체 안에서 느끼는 깊은 소속감",
+      },
+    ],
+  },
+  {
+    title: "성장 경로를 설계할 때 먼저 확보할 것은 무엇인가요?",
+    options: [
+      {
+        id: "upside",
+        title: "큰 보상 가능성",
+        description: "변동을 감수하더라도 소득과 기회가 크게 커질 상한",
+      },
+      {
+        id: "structure",
+        title: "명확한 역할과 지원",
+        description: "검증된 절차와 필요한 자원을 제공받는 환경",
+      },
+      {
+        id: "roots",
+        title: "한 분야의 깊은 기반",
+        description: "전문성, 평판과 자산이 한 방향으로 누적되는 경로",
+      },
+      {
+        id: "mobility",
+        title: "새로운 분야로 이동",
+        description: "역할과 시장을 바꾸며 경험의 폭을 넓히는 경로",
+      },
+    ],
+  },
+  {
+    title: "가능성이 모두 열려 있다면 무엇을 선택의 기준으로 삼나요?",
+    options: [
+      {
+        id: "upside",
+        title: "빠르게 커지는 가능성",
+        description: "위험이 있어도 성공했을 때 삶의 선택권이 크게 증가",
+      },
+      {
+        id: "autonomy",
+        title: "목표와 일정의 결정권",
+        description: "남의 승인보다 내 판단을 기준으로 움직이는 방식",
+      },
+      {
+        id: "calm",
+        title: "정신적으로 편안한 일상",
+        description: "긴급 상황과 갈등에 끌려다니지 않는 생활",
+      },
+      {
+        id: "creativity",
+        title: "내 취향이 남는 창작",
+        description: "판단과 감각이 결과물에 분명하게 드러나는 일",
+      },
+    ],
+  },
+  {
+    title: "오래 남기고 싶은 삶의 자산은 무엇인가요?",
+    options: [
+      {
+        id: "income_stability",
+        title: "흔들리지 않는 생활비",
+        description: "예상 가능한 수입으로 장기 계획을 세우는 기반",
+      },
+      {
+        id: "roots",
+        title: "한 지역에 쌓이는 자산",
+        description: "집, 관계와 생활 인프라가 오랫동안 누적되는 상태",
+      },
+      {
+        id: "belonging",
+        title: "깊은 신뢰 관계",
+        description: "어려울 때 서로 의지할 수 있는 사람들과의 연결",
+      },
+      {
+        id: "creativity",
+        title: "내 생각이 담긴 결과물",
+        description: "시간이 지나도 나의 관점과 표현이 남는 창작",
+      },
+    ],
+  },
+  {
+    title: "일의 질을 결정하는 핵심 조건은 무엇인가요?",
+    options: [
+      {
+        id: "time",
+        title: "여유로운 저녁과 주말",
+        description: "업무 밖에서도 건강과 관계를 유지할 수 있는 리듬",
+      },
+      {
+        id: "structure",
+        title: "분명한 기준과 지원 체계",
+        description: "기대 역할을 알고 필요한 피드백과 자원을 받는 환경",
+      },
+      {
+        id: "achievement",
+        title: "큰 성취와 빠른 성장",
+        description: "높은 난도의 목표를 해결하며 역량을 확장하는 경험",
+      },
+      {
+        id: "creativity",
+        title: "새로운 것을 만드는 자유",
+        description: "정해진 답보다 나만의 해법을 시도할 수 있는 여지",
+      },
+    ],
+  },
+  {
+    title: "지속 가능한 성공을 위해 먼저 필요한 것은 무엇인가요?",
+    options: [
+      {
+        id: "income_stability",
+        title: "계획 가능한 수입",
+        description: "미래의 지출과 생활 수준을 안정적으로 설계할 기반",
+      },
+      {
+        id: "structure",
+        title: "역할과 절차가 분명한 환경",
+        description: "책임 범위와 의사결정 기준을 예측할 수 있는 체계",
+      },
+      {
+        id: "calm",
+        title: "과도한 긴장 없는 삶",
+        description: "성과를 내면서도 마음의 평온을 잃지 않는 상태",
+      },
+      {
+        id: "recognition",
+        title: "밖으로 드러나는 영향력",
+        description: "성과가 인정과 권한으로 이어지는 위치",
+      },
+    ],
+  },
+];
+
+export const MAXDIFF_QUESTIONS: MaxDiffQuestion[] = maxDiffSeeds.map(
+  (seed, index) => ({
     ...sharedMetadata,
     id: `m${index + 1}`,
     section: "maxdiff",
     questionType: "maxdiff",
     phase: "가치 우선순위",
-    title: "가장 지키고 싶은 것과 가장 포기하기 쉬운 것을 고르세요.",
+    title: seed.title,
     description:
-      "네 조건 모두 바람직합니다. 현재의 현실이 아니라, 앞으로 만들고 싶은 삶을 기준으로 선택하세요.",
-    optionIds: [...optionIds],
+      "네 가치 모두 바람직합니다. 표현이 달라도 같은 핵심 가치가 다른 조합에 다시 등장할 수 있습니다.",
+    optionIds: seed.options.map((option) => option.id),
+    optionCopy: Object.fromEntries(
+      seed.options.map(({ id, title, description }) => [
+        id,
+        { title, description },
+      ]),
+    ),
     axisWeights: {},
     tags: ["maxdiff", "values"],
     difficulty: 2,

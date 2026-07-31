@@ -52,7 +52,7 @@ export function QuizShell({
   };
 
   return (
-    <main className="mx-auto w-full max-w-[1120px] px-3 pb-28 sm:px-6 md:pb-16">
+    <main className="mx-auto w-full max-w-[1120px] px-3 pb-10 sm:px-6 sm:pb-16">
       <section className="overflow-hidden rounded-[26px] border border-white/70 bg-panel shadow-panel backdrop-blur-2xl dark:border-white/8">
         <Progress index={index} total={QUESTIONS.length} phase={question.phase} />
 
@@ -105,7 +105,7 @@ export function QuizShell({
 
       </section>
 
-      <footer className="fixed inset-x-3 bottom-0 z-20 flex items-center justify-between gap-3 rounded-t-[22px] border border-b-0 border-border/75 bg-panel/94 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 shadow-[0_-12px_36px_-24px_rgba(16,24,40,0.4)] backdrop-blur-2xl sm:inset-x-6 sm:px-8 md:sticky md:inset-x-auto md:mt-3 md:rounded-[22px] md:border md:pb-5 md:pt-5 md:shadow-panel">
+      <footer className="mt-3 flex items-center justify-between gap-3 rounded-[22px] border border-border/75 bg-panel/94 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 shadow-panel backdrop-blur-2xl sm:px-8">
         <Button
           type="button"
           variant="ghost"

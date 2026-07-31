@@ -10,6 +10,7 @@ import {
 } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 
+import { AxisLegend } from "@/components/assessment/axis-legend";
 import { ConstraintForm } from "@/components/assessment/constraint-form";
 import { Button } from "@/components/ui/button";
 import type { Constraints } from "@/types/assessment";
@@ -71,7 +72,7 @@ export function IntroScreen({
             </p>
           </div>
 
-          <aside className="flex flex-col justify-between gap-7 rounded-[24px] border border-border/80 bg-card/80 p-6 shadow-sm">
+          <aside className="flex flex-col gap-6 rounded-[24px] border border-border/80 bg-card/80 p-6 shadow-sm">
             <div>
               <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
                 Assessment guide
@@ -107,10 +108,17 @@ export function IntroScreen({
                 </div>
               </div>
             </div>
-            <Button type="button" size="lg" onClick={onStart}>
-              검사 시작하기
-              <ArrowRight aria-hidden size={18} weight="bold" />
-            </Button>
+            <div className="border-t border-border/75 pt-5">
+              <div className="mb-3">
+                <div className="text-[13px] font-black tracking-[-0.025em]">
+                  결과 코드는 4자리입니다
+                </div>
+                <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
+                  각 자리는 서로 다른 삶의 선택을 뜻합니다.
+                </p>
+              </div>
+              <AxisLegend compact />
+            </div>
           </aside>
         </div>
 
@@ -141,12 +149,15 @@ export function IntroScreen({
         <div className="px-6 py-8 sm:px-10 sm:py-10 lg:px-14">
           <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <div className="text-[18px] font-bold tracking-[-0.035em]">
-                현실 조건
+              <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
+                Step 1 · 현실 필터
+              </div>
+              <div className="mt-2 text-[18px] font-bold tracking-[-0.035em]">
+                먼저 현실 조건을 확인하세요
               </div>
               <p className="mt-1 text-[13px] text-muted-foreground">
-                선택 입력 · 성향 점수와 분리해 결과의 최소 조건으로만
-                사용합니다.
+                성향 점수에는 반영하지 않고, 결과에서 최소 조건을 거르는
+                필터로만 사용합니다.
               </p>
             </div>
             <div className="text-[11px] font-semibold text-muted-foreground">
@@ -157,6 +168,27 @@ export function IntroScreen({
             value={constraints}
             onChange={onConstraintsChange}
           />
+
+          <div className="mt-7 flex flex-col gap-4 rounded-[22px] border border-primary/15 bg-primary/[0.045] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
+                Step 2 · 선호 검사
+              </div>
+              <p className="mt-2 max-w-[620px] text-[12px] leading-5 text-muted-foreground">
+                조건을 입력하지 않아도 시작할 수 있습니다. 이후 36개 선택에서
+                이상적으로 원하는 삶을 답해주세요.
+              </p>
+            </div>
+            <Button
+              type="button"
+              size="lg"
+              onClick={onStart}
+              className="w-full shrink-0 sm:w-auto"
+            >
+              검사 시작하기
+              <ArrowRight aria-hidden size={18} weight="bold" />
+            </Button>
+          </div>
         </div>
       </section>
     </motion.main>

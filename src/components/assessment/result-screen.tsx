@@ -14,8 +14,9 @@ import {
   WarningCircle,
 } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
+import { AxisLegend } from "@/components/assessment/axis-legend";
 import { AxisScoreBar } from "@/components/assessment/axis-score-bar";
 import { Button } from "@/components/ui/button";
 import { QUESTIONS } from "@/data/questions";
@@ -59,6 +60,7 @@ export function ResultScreen({
   onRestart,
 }: ResultScreenProps) {
   const reducedMotion = useReducedMotion();
+  const resultHeadingRef = useRef<HTMLHeadingElement>(null);
   const [copyState, setCopyState] = useState<"idle" | "success" | "error">(
     "idle",
   );
@@ -79,6 +81,11 @@ export function ResultScreen({
   const enteredConstraints = constraintLabels.filter(
     ([key]) => constraints[key],
   );
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
+    window.requestAnimationFrame(() => resultHeadingRef.current?.focus());
+  }, []);
 
   const handleCopy = async () => {
     try {
@@ -107,7 +114,11 @@ export function ResultScreen({
             <div className="mt-5 text-[clamp(4rem,12vw,8rem)] font-black leading-[0.82] tracking-[-0.09em]">
               {result.profile.code}
             </div>
-            <h1 className="mt-8 text-[clamp(2rem,5vw,3.65rem)] font-black leading-none tracking-[-0.065em]">
+            <h1
+              ref={resultHeadingRef}
+              tabIndex={-1}
+              className="mt-8 text-[clamp(2rem,5vw,3.65rem)] font-black leading-none tracking-[-0.065em] outline-none"
+            >
               {result.profile.name}
             </h1>
             <p className="mt-5 max-w-[690px] text-pretty text-[15px] leading-7 text-muted-foreground sm:text-[17px] sm:leading-8">
@@ -159,7 +170,23 @@ export function ResultScreen({
           </aside>
         </div>
 
-        <div className="border-y border-border/75 bg-muted/25 px-6 py-8 sm:px-10 lg:px-14">
+        <div className="border-y border-border/75 px-6 py-8 sm:px-10 lg:px-14">
+          <div className="mb-5">
+            <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
+              Code breakdown
+            </div>
+            <h2 className="mt-2 text-[18px] font-black tracking-[-0.04em]">
+              {result.profile.code}의 네 글자는 이런 선택을 뜻합니다
+            </h2>
+            <p className="mt-2 max-w-[720px] text-[12px] leading-5 text-muted-foreground">
+              각 자리에서 더 강하게 나타난 방향이 결과 코드의 한 글자가
+              됩니다. 반대 글자도 함께 보면 현재 선호의 의미가 더 분명해집니다.
+            </p>
+          </div>
+          <AxisLegend selectedCode={result.profile.code} />
+        </div>
+
+        <div className="border-b border-border/75 bg-muted/25 px-6 py-8 sm:px-10 lg:px-14">
           <div className="mb-5 flex items-center gap-2">
             <Target aria-hidden size={18} weight="duotone" className="text-primary" />
             <h2 className="text-[15px] font-bold tracking-[-0.03em]">
