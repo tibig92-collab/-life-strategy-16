@@ -16,3 +16,4 @@
 # environment files
 .env*
 !.env.example
+.vercel
