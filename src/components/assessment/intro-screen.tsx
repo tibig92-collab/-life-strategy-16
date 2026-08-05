@@ -150,14 +150,14 @@ export function IntroScreen({
           <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
-                Step 1 · 현실 필터
+                Step 1 · 현실 조건
               </div>
               <div className="mt-2 text-[18px] font-bold tracking-[-0.035em]">
                 먼저 현실 조건을 확인하세요
               </div>
               <p className="mt-1 text-[13px] text-muted-foreground">
-                성향 점수에는 반영하지 않고, 결과에서 최소 조건을 거르는
-                필터로만 사용합니다.
+                성향 점수와 섞지 않고, 직업 추천 순위와 조건 충돌을 분석하는
+                데 사용합니다.
               </p>
             </div>
             <div className="text-[11px] font-semibold text-muted-foreground">

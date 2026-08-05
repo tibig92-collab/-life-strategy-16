@@ -1,6 +1,10 @@
 "use client";
 
-import { ArrowCounterClockwise, ArrowDown } from "@phosphor-icons/react";
+import {
+  ArrowCounterClockwise,
+  ArrowDown,
+  Check,
+} from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef } from "react";
 
@@ -72,21 +76,41 @@ export function MaxDiffQuestion({
 
       <div
         ref={stepGuideRef}
-        className="mb-5 scroll-mt-3 rounded-[18px] border border-border/75 bg-muted/45 p-3.5 sm:scroll-mt-6"
+        className="mb-5 scroll-mt-3 rounded-[20px] border border-border bg-card p-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.025)] sm:scroll-mt-6"
       >
+        <div className="mb-2.5 text-[9px] font-black uppercase tracking-[0.14em] text-muted-foreground">
+          선택 순서
+        </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="grid min-w-0 flex-1 grid-cols-2 gap-2">
             <div
-              className={`rounded-[13px] px-3 py-2.5 transition-colors ${
+              className={`flex items-center gap-2.5 rounded-[14px] border px-3 py-2.5 transition-[border-color,background-color,box-shadow] ${
                 selectionMode === "best"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-card text-foreground"
+                  ? "border-primary/45 bg-primary/[0.045] shadow-[0_0_0_3px_rgba(80,86,230,0.08)]"
+                  : "border-transparent bg-muted/45"
               }`}
             >
-              <div className="text-[9px] font-black uppercase tracking-[0.1em] opacity-70">
-                1단계
+              <span
+                className={`grid size-7 shrink-0 place-items-center rounded-full text-[10px] font-black ${
+                  selectionMode === "best"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-foreground text-background"
+                }`}
+              >
+                {selectionMode === "best" ? (
+                  "1"
+                ) : (
+                  <Check aria-hidden size={13} weight="bold" />
+                )}
+              </span>
+              <div>
+                <div className="text-[9px] font-bold text-muted-foreground">
+                  {selectionMode === "best" ? "지금 선택" : "선택 완료"}
+                </div>
+                <div className="mt-0.5 text-[12px] font-black">
+                  먼저 지킬 가치
+                </div>
               </div>
-              <div className="mt-1 text-[12px] font-black">먼저 지킬 가치</div>
             </div>
             <motion.div
               animate={
@@ -95,16 +119,41 @@ export function MaxDiffQuestion({
                   : { scale: 1 }
               }
               transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              className={`rounded-[13px] px-3 py-2.5 transition-colors ${
+              className={`flex items-center gap-2.5 rounded-[14px] border px-3 py-2.5 transition-[border-color,background-color,box-shadow] ${
                 selectionMode === "worst"
-                  ? "bg-foreground text-background shadow-[0_0_0_4px_rgba(80,86,230,0.16)]"
-                  : "bg-card text-foreground"
+                  ? "border-primary/55 bg-primary/[0.045] shadow-[0_0_0_3px_rgba(80,86,230,0.10)]"
+                  : selectionMode === "complete"
+                    ? "border-transparent bg-muted/45"
+                    : "border-dashed border-border bg-background/35"
               }`}
             >
-              <div className="text-[9px] font-black uppercase tracking-[0.1em] opacity-70">
-                2단계
+              <span
+                className={`grid size-7 shrink-0 place-items-center rounded-full text-[10px] font-black ${
+                  selectionMode === "worst"
+                    ? "bg-primary text-primary-foreground"
+                    : selectionMode === "complete"
+                      ? "bg-foreground text-background"
+                      : "border border-border bg-card text-muted-foreground"
+                }`}
+              >
+                {selectionMode === "complete" ? (
+                  <Check aria-hidden size={13} weight="bold" />
+                ) : (
+                  "2"
+                )}
+              </span>
+              <div>
+                <div className="text-[9px] font-bold text-muted-foreground">
+                  {selectionMode === "worst"
+                    ? "지금 선택"
+                    : selectionMode === "complete"
+                      ? "선택 완료"
+                      : "다음 선택"}
+                </div>
+                <div className="mt-0.5 text-[12px] font-black">
+                  먼저 양보할 가치
+                </div>
               </div>
-              <div className="mt-1 text-[12px] font-black">먼저 양보할 가치</div>
             </motion.div>
           </div>
 
@@ -132,19 +181,16 @@ export function MaxDiffQuestion({
             animate={{ opacity: 1, y: 0 }}
             role="status"
             aria-live="polite"
-            className="mt-3 flex items-start gap-2.5 rounded-[14px] bg-foreground px-3.5 py-3 text-background"
+            className="mt-3 flex items-start gap-3 rounded-[14px] border border-amber-500/30 bg-amber-500/[0.07] px-3.5 py-3 text-foreground"
           >
-            <ArrowDown
-              aria-hidden
-              className="mt-0.5 shrink-0"
-              size={16}
-              weight="bold"
-            />
+            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-amber-500 text-slate-950 shadow-sm">
+              <ArrowDown aria-hidden size={14} weight="bold" />
+            </span>
             <div>
               <div className="text-[12px] font-black">
                 이제 포기할 가치를 골라주세요
               </div>
-              <p className="mt-1 text-[11px] font-semibold leading-5 opacity-75">
+              <p className="mt-1 text-[11px] font-semibold leading-5 text-muted-foreground">
                 아래 남은 세 가지 중 가장 먼저 양보할 하나를 선택하면 다음으로
                 넘어갈 수 있어요.
               </p>

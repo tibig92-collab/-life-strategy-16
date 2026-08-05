@@ -1,4 +1,8 @@
-import { ArrowCounterClockwise, Check, Minus } from "@phosphor-icons/react";
+import {
+  ArrowCounterClockwise,
+  ArrowDown,
+  ArrowUp,
+} from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 
 import { cn } from "@/lib/utils";
@@ -33,7 +37,7 @@ export function MaxDiffCard({
         isBest &&
           "border-primary bg-primary/[0.025] shadow-[0_0_0_3px_rgba(80,86,230,0.10)]",
         isWorst &&
-          "border-muted-foreground/45 bg-muted/45 shadow-[0_0_0_2px_rgba(100,116,139,0.08)]",
+          "border-amber-500/45 bg-amber-500/[0.035] shadow-[0_0_0_3px_rgba(245,158,11,0.08)]",
         !selected && "border-border hover:border-muted-foreground/35",
       )}
     >
@@ -48,15 +52,15 @@ export function MaxDiffCard({
                 "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[9px] font-bold uppercase tracking-[0.08em]",
                 isBest
                   ? "bg-primary text-primary-foreground"
-                  : "bg-foreground/8 text-foreground",
+                  : "border border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300",
               )}
             >
               {isBest ? (
-                <Check aria-hidden size={10} weight="bold" />
+                <ArrowUp aria-hidden size={10} weight="bold" />
               ) : (
-                <Minus aria-hidden size={10} weight="bold" />
+                <ArrowDown aria-hidden size={10} weight="bold" />
               )}
-              {isBest ? "먼저 지킴" : "먼저 양보"}
+              {isBest ? "우선순위 1" : "우선순위 4"}
             </span>
           ) : null}
         </div>
@@ -81,13 +85,13 @@ export function MaxDiffCard({
               "flex min-h-11 items-center justify-center gap-2 rounded-[14px] text-[12px] font-black",
               isBest
                 ? "bg-primary/10 text-primary"
-                : "bg-foreground/8 text-foreground",
+                : "border border-amber-500/20 bg-amber-500/8 text-amber-800 dark:text-amber-200",
             )}
           >
             {isBest ? (
-              <Check aria-hidden size={15} weight="bold" />
+              <ArrowUp aria-hidden size={15} weight="bold" />
             ) : (
-              <Minus aria-hidden size={15} weight="bold" />
+              <ArrowDown aria-hidden size={15} weight="bold" />
             )}
             {isBest ? "먼저 지킬 가치" : "먼저 양보할 가치"}
           </div>
@@ -101,13 +105,18 @@ export function MaxDiffCard({
             onClick={onSelect}
             disabled={cannotSelect}
             className={cn(
-              "min-h-11 w-full rounded-[14px] px-3 text-[12px] font-black outline-none transition-[background-color,color,box-shadow,transform] focus-visible:ring-[3px] focus-visible:ring-ring/35 active:scale-[0.98]",
+              "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[14px] px-3 text-[12px] font-black outline-none transition-[background-color,color,box-shadow,transform,border-color] focus-visible:ring-[3px] focus-visible:ring-ring/35 active:scale-[0.98]",
               selectionMode === "best"
                 ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90"
-                : "bg-foreground text-background shadow-sm hover:bg-foreground/90",
+                : "border-2 border-foreground bg-transparent text-foreground hover:bg-foreground hover:text-background",
               cannotSelect && "cursor-not-allowed opacity-45",
             )}
           >
+            {selectionMode === "best" ? (
+              <ArrowUp aria-hidden size={15} weight="bold" />
+            ) : (
+              <ArrowDown aria-hidden size={15} weight="bold" />
+            )}
             {selectionMode === "best"
               ? "이 가치를 먼저 지키기"
               : "이 가치를 먼저 양보하기"}

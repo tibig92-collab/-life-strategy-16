@@ -15,16 +15,16 @@ describe("assessment persistence", () => {
       screen: "quiz",
       index: 4,
       answers: {
-        m1: { best: "income_stability", worst: "autonomy" },
+        m1: { best: "financial_runway", worst: "decision_ownership" },
       },
     });
 
     expect(parsePersistedAssessment(serialized)).toMatchObject({
-      schemaVersion: 1,
+      schemaVersion: 2,
       screen: "quiz",
       index: 4,
       answers: {
-        m1: { best: "income_stability", worst: "autonomy" },
+        m1: { best: "financial_runway", worst: "decision_ownership" },
       },
     });
   });
@@ -38,7 +38,7 @@ describe("assessment persistence", () => {
     ).toBeNull();
   });
 
-  it("migrates the inherited localStorage shape", () => {
+  it("keeps constraints but resets answers when migrating an older item bank", () => {
     const legacyAnswers = Object.fromEntries(
       Array.from({ length: 36 }, (_, index) => [`answer-${index}`, "A"]),
     );
@@ -54,9 +54,10 @@ describe("assessment persistence", () => {
     );
 
     expect(migrated).toMatchObject({
-      schemaVersion: 1,
-      screen: "result",
-      index: 35,
+      schemaVersion: 2,
+      screen: "intro",
+      index: 0,
+      answers: {},
       constraints: {
         minIncome: "350만~500만 원",
       },

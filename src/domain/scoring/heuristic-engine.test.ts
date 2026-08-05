@@ -7,8 +7,13 @@ import {
   QUESTION_COUNT,
   QUESTIONS,
 } from "@/data/questions";
+import { CAREER_CATALOG } from "@/data/careers";
 import { TYPE_PROFILES } from "@/data/types";
 import { VALUE_ITEMS } from "@/data/values";
+import {
+  buildCareerMatches,
+  buildRealityPlan,
+} from "@/domain/results/type-engine";
 import {
   calculateBoundaryAxes,
   calculateConsistency,
@@ -37,53 +42,50 @@ describe("assessment contracts", () => {
     expect(CONSISTENCY_QUESTIONS).toHaveLength(4);
   });
 
-  it("keeps MaxDiff blocks distinct without near-duplicate option sets", () => {
-    const signatures = MAXDIFF_QUESTIONS.map((question) =>
-      [...question.optionIds].sort().join("|"),
+  it("shows 32 distinct value choices without repeating an option", () => {
+    const optionIds = MAXDIFF_QUESTIONS.flatMap(
+      (question) => question.optionIds,
+    );
+    const optionTitles = MAXDIFF_QUESTIONS.flatMap((question) =>
+      question.optionIds.map((id) => question.optionCopy[id].title),
     );
 
-    expect(new Set(signatures)).toHaveLength(MAXDIFF_QUESTIONS.length);
-
-    for (let left = 0; left < MAXDIFF_QUESTIONS.length; left += 1) {
-      for (let right = left + 1; right < MAXDIFF_QUESTIONS.length; right += 1) {
-        const overlap = MAXDIFF_QUESTIONS[left].optionIds.filter((id) =>
-          MAXDIFF_QUESTIONS[right].optionIds.includes(id),
-        );
-        expect(overlap.length).toBeLessThanOrEqual(1);
-      }
-    }
+    expect(optionIds).toHaveLength(32);
+    expect(new Set(optionIds)).toHaveLength(32);
+    expect(new Set(optionTitles)).toHaveLength(32);
+    expect(optionIds.every((id) => id in VALUE_ITEMS)).toBe(true);
   });
 
   it("requires different best and worst values to complete MaxDiff", () => {
     const question = QUESTIONS[0];
     expect(
       isQuestionComplete(question, {
-        best: "income_stability",
+        best: "financial_runway",
         worst: null,
       }),
     ).toBe(false);
     expect(
       isQuestionComplete(question, {
-        best: "income_stability",
-        worst: "income_stability",
+        best: "financial_runway",
+        worst: "financial_runway",
       }),
     ).toBe(false);
     expect(
       isQuestionComplete(question, {
-        best: "income_stability",
-        worst: "autonomy",
+        best: "financial_runway",
+        worst: "decision_ownership",
       }),
     ).toBe(true);
   });
 
   it("clears the opposite MaxDiff selection when the same value is picked", () => {
     const current: MaxDiffAnswer = {
-      best: "income_stability",
-      worst: "autonomy",
+      best: "financial_runway",
+      worst: "decision_ownership",
     };
-    expect(updateMaxDiffAnswer(current, "worst", "income_stability")).toEqual({
+    expect(updateMaxDiffAnswer(current, "worst", "financial_runway")).toEqual({
       best: null,
-      worst: "income_stability",
+      worst: "financial_runway",
     });
   });
 
@@ -139,14 +141,14 @@ describe("heuristic scoring", () => {
 
   it("produces a deterministic reference result", () => {
     const answers: AssessmentAnswers = {
-      m1: { best: "income_stability", worst: "autonomy" },
-      m2: { best: "time", worst: "recognition" },
-      m3: { best: "time", worst: "calm" },
-      m4: { best: "structure", worst: "mobility" },
-      m5: { best: "upside", worst: "autonomy" },
-      m6: { best: "income_stability", worst: "creativity" },
-      m7: { best: "time", worst: "creativity" },
-      m8: { best: "income_stability", worst: "recognition" },
+      m1: { best: "financial_runway", worst: "decision_ownership" },
+      m2: { best: "slow_morning", worst: "social_impact" },
+      m3: { best: "health_reserve", worst: "industry_recognition" },
+      m4: { best: "support_system", worst: "cross_domain_range" },
+      m5: { best: "quiet_mind", worst: "execution_speed" },
+      m6: { best: "home_infrastructure", worst: "multiple_income_streams" },
+      m7: { best: "private_space", worst: "deep_problem_solving" },
+      m8: { best: "predictable_calendar", worst: "reinvention_capacity" },
     };
 
     for (const question of [
@@ -165,9 +167,9 @@ describe("heuristic scoring", () => {
     expect(result.typeCode).toBe("SFBR");
     expect(result.normalizedAxisScores).toEqual({
       SO: 18,
-      FA: 14,
-      BD: 20,
-      RM: 18,
+      FA: 15,
+      BD: 15,
+      RM: 17,
     });
     expect(result.consistency.percentage).toBe(0);
   });
@@ -194,6 +196,52 @@ describe("type catalog", () => {
         "OADR",
         "OADM",
       ].sort(),
+    );
+  });
+
+  it("provides a full narrative and valid career catalog for every type", () => {
+    for (const profile of Object.values(TYPE_PROFILES)) {
+      expect(profile.name.length).toBeGreaterThan(10);
+      expect(profile.portrait.length).toBeGreaterThan(50);
+      expect(profile.strengths).toHaveLength(3);
+      expect(profile.careerIds.length).toBeGreaterThanOrEqual(5);
+      expect(profile.lifestyles).toHaveLength(3);
+      expect(profile.environments).toHaveLength(3);
+      expect(profile.watchouts).toHaveLength(3);
+      expect(profile.nextSteps).toHaveLength(3);
+      expect(profile.careerIds.every((id) => id in CAREER_CATALOG)).toBe(true);
+    }
+  });
+
+  it("reorders careers when strict reality conditions are entered", () => {
+    const matches = buildCareerMatches(TYPE_PROFILES.OABM, {
+      minIncome: "500만~700만 원",
+      maxHours: "40시간",
+      variance: "월별 변동 거의 불가",
+      weekend: "정기 근무는 불가",
+    });
+
+    expect(matches).toHaveLength(4);
+    expect(matches[0].fitScore).toBeGreaterThanOrEqual(matches[1].fitScore);
+    expect(matches.some((match) => match.constraintNotes.length > 0)).toBe(
+      true,
+    );
+  });
+
+  it("surfaces a tension when high achievement meets a tight hour cap", () => {
+    const plan = buildRealityPlan(
+      { SO: 70, FA: 70, BD: 75, RM: 55 },
+      {
+        minIncome: "",
+        maxHours: "40시간",
+        variance: "",
+        weekend: "",
+      },
+    );
+
+    expect(plan.headline).toContain("시간을 더 쓰기보다");
+    expect(plan.insights).toContainEqual(
+      expect.objectContaining({ tone: "tension", label: "노동시간" }),
     );
   });
 });

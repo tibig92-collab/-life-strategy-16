@@ -57,8 +57,15 @@
 }
 
 * {
-  border-color: var(--border);
   box-sizing: border-box;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: var(--border);
+  }
 }
 
 html {

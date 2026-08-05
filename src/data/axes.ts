@@ -48,9 +48,9 @@ export const AXES: Record<AxisKey, AxisDefinition> = {
     right: "탐색",
     leftCode: "R",
     rightCode: "M",
-    leftDefinition: "한 지역·관계·분야에 자산을 깊게 축적합니다.",
+    leftDefinition: "관계·전문성·생활권을 한 방향으로 오래 이어갑니다.",
     rightDefinition: "도시·분야·역할을 이동하며 선택지를 넓힙니다.",
-    description: "한곳에 깊게 쌓는 기반과 이동하며 넓히는 경험 사이의 선호",
+    description: "오래 이어가는 관계·전문성과 이동하며 넓히는 경험 사이의 선호",
   },
 };
 

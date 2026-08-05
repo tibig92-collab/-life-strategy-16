@@ -127,14 +127,36 @@ export interface ScoringResult {
 export interface TypeProfile {
   code: TypeCode;
   name: string;
+  kicker: string;
   summary: string;
-  fits: string[];
+  portrait: string;
+  strengths: string[];
+  careerIds: string[];
+  lifestyles: string[];
+  environments: string[];
+  watchouts: string[];
+  nextSteps: string[];
+}
+
+export type CareerEarningPotential = "medium" | "high" | "very-high";
+export type CareerHoursPattern = "bounded" | "flexible" | "demanding";
+export type CareerIncomeVariance = "stable" | "mixed" | "variable";
+export type CareerWeekendDemand = "rare" | "occasional" | "common";
+
+export interface CareerProfile {
+  id: string;
+  title: string;
+  description: string;
+  earningPotential: CareerEarningPotential;
+  hoursPattern: CareerHoursPattern;
+  incomeVariance: CareerIncomeVariance;
+  weekendDemand: CareerWeekendDemand;
 }
 
 export type AssessmentScreen = "intro" | "quiz" | "result";
 
 export interface PersistedAssessmentState {
-  schemaVersion: 1;
+  schemaVersion: 2;
   screen: AssessmentScreen;
   index: number;
   answers: AssessmentAnswers;

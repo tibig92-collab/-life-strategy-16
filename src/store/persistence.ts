@@ -5,8 +5,8 @@ import type {
   QuestionAnswer,
 } from "@/types/assessment";
 
-export const ASSESSMENT_STORAGE_KEY = "lifeStrategy16StateV2";
-export const LEGACY_STORAGE_KEY = "lifeStrategy16State";
+export const ASSESSMENT_STORAGE_KEY = "lifeStrategy16StateV3";
+export const LEGACY_STORAGE_KEY = "lifeStrategy16StateV2";
 
 const maxDiffAnswerSchema = z
   .object({
@@ -22,7 +22,7 @@ const questionAnswerSchema = z.union([
 ]);
 
 const persistedAssessmentSchema = z.object({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.literal(2),
   screen: z.enum(["intro", "quiz", "result"]),
   index: z.number().int().min(0).max(35),
   answers: z.record(z.string(), questionAnswerSchema),
@@ -36,7 +36,7 @@ const persistedAssessmentSchema = z.object({
 });
 
 export const createInitialPersistedState = (): PersistedAssessmentState => ({
-  schemaVersion: 1,
+  schemaVersion: 2,
   screen: "intro",
   index: 0,
   answers: {},
@@ -89,36 +89,26 @@ export function migrateLegacyAssessment(
       return null;
     }
 
-    const answers = Object.fromEntries(
-      Object.entries(legacy.answers).filter(([, answer]) =>
-        isQuestionAnswer(answer),
-      ),
-    );
     const legacyConstraints =
       legacy.constraints && typeof legacy.constraints === "object"
         ? (legacy.constraints as Record<string, unknown>)
         : {};
-    const constraintValue = (key: string) =>
-      typeof legacyConstraints[key] === "string"
-        ? legacyConstraints[key]
-        : "";
-    const answerCount = Object.keys(answers).length;
+    const constraintValue = (currentKey: string, inheritedKey: string) => {
+      const value =
+        legacyConstraints[currentKey] ?? legacyConstraints[inheritedKey];
+      return typeof value === "string" ? value : "";
+    };
 
     return {
-      schemaVersion: 1,
-      screen:
-        legacy.started === true
-          ? "quiz"
-          : answerCount >= 36
-            ? "result"
-            : "intro",
-      index: legacy.index,
-      answers,
+      schemaVersion: 2,
+      screen: "intro",
+      index: 0,
+      answers: {},
       constraints: {
-        minIncome: constraintValue("월 최소 필요소득"),
-        maxHours: constraintValue("최대 주당 노동시간"),
-        variance: constraintValue("소득 변동 허용"),
-        weekend: constraintValue("야간·주말 근무"),
+        minIncome: constraintValue("minIncome", "월 최소 필요소득"),
+        maxHours: constraintValue("maxHours", "최대 주당 노동시간"),
+        variance: constraintValue("variance", "소득 변동 허용"),
+        weekend: constraintValue("weekend", "야간·주말 근무"),
       },
       updatedAt: new Date().toISOString(),
     };
