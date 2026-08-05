@@ -136,6 +136,10 @@ export function updateMaxDiffAnswer(
   return next;
 }
 
+export function resetMaxDiffAnswer(): MaxDiffAnswer {
+  return { best: null, worst: null };
+}
+
 export interface AssessmentStore {
   hydrated: boolean;
   screen: AssessmentScreen;

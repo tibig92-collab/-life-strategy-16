@@ -1,7 +1,10 @@
 import { ArrowCounterClockwise } from "@phosphor-icons/react";
 
 import { MaxDiffCard } from "@/components/assessment/maxdiff-card";
-import { updateMaxDiffAnswer } from "@/store/use-assessment-store";
+import {
+  resetMaxDiffAnswer,
+  updateMaxDiffAnswer,
+} from "@/store/use-assessment-store";
 import type {
   MaxDiffAnswer,
   MaxDiffQuestion as MaxDiffQuestionType,
@@ -23,6 +26,7 @@ export function MaxDiffQuestion({
     : !answer.worst
       ? "worst"
       : "complete";
+  const resetSelection = () => onAnswer(resetMaxDiffAnswer());
 
   return (
     <div>
@@ -69,14 +73,14 @@ export function MaxDiffQuestion({
           </div>
         </div>
 
-        {selectionMode === "complete" ? (
+        {selectionMode !== "best" ? (
           <button
             type="button"
-            onClick={() => onAnswer({ best: null, worst: null })}
+            onClick={resetSelection}
             className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-3 text-[11px] font-bold text-muted-foreground outline-none transition-colors hover:bg-card hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/35"
           >
             <ArrowCounterClockwise aria-hidden size={14} weight="bold" />
-            다시 선택
+            {selectionMode === "worst" ? "지킬 가치 다시 고르기" : "다시 선택"}
           </button>
         ) : (
           <p className="px-1 text-[11px] font-semibold text-muted-foreground sm:max-w-[190px]">
@@ -104,6 +108,7 @@ export function MaxDiffQuestion({
               isBest={answer?.best === value.id}
               isWorst={answer?.worst === value.id}
               selectionMode={selectionMode}
+              onResetSelection={resetSelection}
               onSelect={() =>
                 onAnswer(
                   updateMaxDiffAnswer(

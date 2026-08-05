@@ -18,6 +18,7 @@ import {
 } from "@/domain/scoring/heuristic-engine";
 import {
   isQuestionComplete,
+  resetMaxDiffAnswer,
   updateMaxDiffAnswer,
 } from "@/store/use-assessment-store";
 import type {
@@ -84,6 +85,10 @@ describe("assessment contracts", () => {
       best: null,
       worst: "income_stability",
     });
+  });
+
+  it("can return to the first MaxDiff step before choosing a worst value", () => {
+    expect(resetMaxDiffAnswer()).toEqual({ best: null, worst: null });
   });
 
   it("accepts exactly one package choice", () => {

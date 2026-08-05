@@ -1,4 +1,4 @@
-import { Check, Minus } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, Check, Minus } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 
 import { cn } from "@/lib/utils";
@@ -9,6 +9,7 @@ interface MaxDiffCardProps {
   isBest: boolean;
   isWorst: boolean;
   selectionMode: "best" | "worst" | "complete";
+  onResetSelection: () => void;
   onSelect: () => void;
 }
 
@@ -17,6 +18,7 @@ export function MaxDiffCard({
   isBest,
   isWorst,
   selectionMode,
+  onResetSelection,
   onSelect,
 }: MaxDiffCardProps) {
   const reducedMotion = useReducedMotion();
@@ -64,7 +66,16 @@ export function MaxDiffCard({
       </div>
 
       <div className="mt-5">
-        {selected ? (
+        {isBest && selectionMode === "worst" ? (
+          <button
+            type="button"
+            onClick={onResetSelection}
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[14px] bg-primary/10 px-3 text-[12px] font-black text-primary outline-none transition-[background-color,transform] hover:bg-primary/15 focus-visible:ring-[3px] focus-visible:ring-ring/35 active:scale-[0.98]"
+          >
+            <ArrowCounterClockwise aria-hidden size={15} weight="bold" />
+            선택 취소하고 다시 고르기
+          </button>
+        ) : selected ? (
           <div
             className={cn(
               "flex min-h-11 items-center justify-center gap-2 rounded-[14px] text-[12px] font-black",
@@ -85,22 +96,22 @@ export function MaxDiffCard({
             이번 비교에서는 중간 우선순위
           </div>
         ) : (
-        <button
-          type="button"
-          onClick={onSelect}
-          disabled={cannotSelect}
-          className={cn(
-            "min-h-11 w-full rounded-[14px] px-3 text-[12px] font-black outline-none transition-[background-color,color,box-shadow,transform] focus-visible:ring-[3px] focus-visible:ring-ring/35 active:scale-[0.98]",
-            selectionMode === "best"
-              ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90"
-              : "bg-foreground text-background shadow-sm hover:bg-foreground/90",
-            cannotSelect && "cursor-not-allowed opacity-45",
-          )}
-        >
-          {selectionMode === "best"
-            ? "이 가치를 먼저 지키기"
-            : "이 가치를 먼저 양보하기"}
-        </button>
+          <button
+            type="button"
+            onClick={onSelect}
+            disabled={cannotSelect}
+            className={cn(
+              "min-h-11 w-full rounded-[14px] px-3 text-[12px] font-black outline-none transition-[background-color,color,box-shadow,transform] focus-visible:ring-[3px] focus-visible:ring-ring/35 active:scale-[0.98]",
+              selectionMode === "best"
+                ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90"
+                : "bg-foreground text-background shadow-sm hover:bg-foreground/90",
+              cannotSelect && "cursor-not-allowed opacity-45",
+            )}
+          >
+            {selectionMode === "best"
+              ? "이 가치를 먼저 지키기"
+              : "이 가치를 먼저 양보하기"}
+          </button>
         )}
       </div>
     </motion.article>
