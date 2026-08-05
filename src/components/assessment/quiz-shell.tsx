@@ -37,6 +37,12 @@ export function QuizShell({
   const question = QUESTIONS[index];
   const isLast = index === QUESTIONS.length - 1;
   const reducedMotion = useReducedMotion();
+  const isWaitingForWorstValue =
+    question.questionType === "maxdiff" &&
+    answer !== undefined &&
+    typeof answer !== "string" &&
+    Boolean((answer as MaxDiffAnswer).best) &&
+    !(answer as MaxDiffAnswer).worst;
 
   useEffect(() => {
     window.scrollTo({
@@ -133,8 +139,12 @@ export function QuizShell({
           onClick={handleContinue}
           disabled={!canProceed}
         >
-          {isLast ? "결과 보기" : "다음"}
-          {isLast ? (
+          {isWaitingForWorstValue
+            ? "포기할 가치 선택 필요"
+            : isLast
+              ? "결과 보기"
+              : "다음"}
+          {isWaitingForWorstValue ? null : isLast ? (
             <Check aria-hidden size={18} weight="bold" />
           ) : (
             <ArrowRight aria-hidden size={18} weight="bold" />
