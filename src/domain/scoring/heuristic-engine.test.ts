@@ -8,6 +8,7 @@ import {
   QUESTIONS,
 } from "@/data/questions";
 import { CAREER_CATALOG } from "@/data/careers";
+import { CAREER_PLAYBOOKS } from "@/data/career-playbooks";
 import { TYPE_PROFILES } from "@/data/types";
 import { VALUE_ITEMS } from "@/data/values";
 import {
@@ -54,6 +55,27 @@ describe("assessment contracts", () => {
     expect(new Set(optionIds)).toHaveLength(32);
     expect(new Set(optionTitles)).toHaveLength(32);
     expect(optionIds.every((id) => id in VALUE_ITEMS)).toBe(true);
+  });
+
+  it("keeps every displayed value title aligned with its scoring value", () => {
+    for (const question of MAXDIFF_QUESTIONS) {
+      for (const id of question.optionIds) {
+        expect(question.optionCopy[id].title).toBe(VALUE_ITEMS[id].title);
+      }
+    }
+  });
+
+  it("makes the growth tradeoff explicit instead of promising faster growth for the same outcome", () => {
+    const growthQuestion = PACKAGE_QUESTIONS.find(
+      (question) => question.id === "q3",
+    );
+
+    expect(growthQuestion?.optionA.attributes).toContain(
+      "3년 뒤 예상 가처분소득 600만 원",
+    );
+    expect(growthQuestion?.optionB.attributes).toContain(
+      "3년 뒤 예상 가처분소득 800만 원",
+    );
   });
 
   it("requires different best and worst values to complete MaxDiff", () => {
@@ -210,6 +232,9 @@ describe("type catalog", () => {
       expect(profile.watchouts).toHaveLength(3);
       expect(profile.nextSteps).toHaveLength(3);
       expect(profile.careerIds.every((id) => id in CAREER_CATALOG)).toBe(true);
+      expect(profile.careerIds.every((id) => id in CAREER_PLAYBOOKS)).toBe(
+        true,
+      );
     }
   });
 
@@ -221,9 +246,12 @@ describe("type catalog", () => {
       weekend: "정기 근무는 불가",
     });
 
-    expect(matches).toHaveLength(4);
+    expect(matches).toHaveLength(3);
     expect(matches[0].fitScore).toBeGreaterThanOrEqual(matches[1].fitScore);
     expect(matches.some((match) => match.constraintNotes.length > 0)).toBe(
+      true,
+    );
+    expect(matches.every((match) => match.workExamples.length === 2)).toBe(
       true,
     );
   });

@@ -153,10 +153,17 @@ export interface CareerProfile {
   weekendDemand: CareerWeekendDemand;
 }
 
+export interface CareerPlaybook {
+  whyItFits: string;
+  workExamples: [string, string];
+  entryRoute: string;
+  trialAction: string;
+}
+
 export type AssessmentScreen = "intro" | "quiz" | "result";
 
 export interface PersistedAssessmentState {
-  schemaVersion: 2;
+  schemaVersion: 3;
   screen: AssessmentScreen;
   index: number;
   answers: AssessmentAnswers;

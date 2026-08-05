@@ -27,57 +27,57 @@ interface MaxDiffSeed {
 
 const maxDiffSeeds: MaxDiffSeed[] = [
   {
-    title: "새 삶을 설계할 때 가장 먼저 확보할 것은?",
+    title: "새 삶을 시작하며 하나만 먼저 갖춘다면?",
     options: [
       {
         id: "financial_runway",
-        title: "걱정 없는 생활 자금",
-        description: "예상치 못한 변화에도 생활 수준을 지킬 수 있는 여유 자금",
+        title: "1년치 생활비",
+        description: "수입이 끊겨도 서두르지 않고 다음 선택을 준비할 수 있는 현금",
       },
       {
         id: "decision_ownership",
-        title: "결정의 주도권",
-        description: "목표와 방법을 남의 승인보다 내 판단으로 정하는 권한",
+        title: "최종 결정권",
+        description: "무엇을 왜 할지 남의 승인보다 내 판단으로 정할 수 있는 권한",
       },
       {
         id: "earned_breakthrough",
-        title: "큰 문제를 끝낸 경험",
-        description: "쉽지 않은 목표를 완수하며 스스로의 한계를 넓힌 기억",
+        title: "대표 성과 하나",
+        description: "새로운 기회를 열 때 실력을 대신 증명해 줄 뚜렷한 성공 경험",
       },
       {
         id: "restart_anywhere",
-        title: "어디서든 다시 시작할 자유",
-        description: "도시나 국가가 바뀌어도 원하는 생활을 이어갈 수 있는 능력",
+        title: "어디서든 통하는 기술",
+        description: "도시나 국가가 바뀌어도 다시 수입과 생활을 만들 수 있는 능력",
       },
     ],
   },
   {
-    title: "평범한 하루를 특별하게 만드는 한 가지는?",
+    title: "오늘을 잘 살았다고 느끼게 하는 순간은?",
     options: [
       {
         id: "slow_morning",
-        title: "서두르지 않는 아침",
-        description: "알람과 출근에 쫓기지 않고 내 리듬으로 하루를 여는 시간",
+        title: "여유롭게 하루를 연 순간",
+        description: "알람과 출근에 쫓기지 않고 내 리듬으로 아침을 시작했을 때",
       },
       {
         id: "trusted_circle",
-        title: "오래 믿을 수 있는 사람들",
-        description: "성과와 상관없이 서로의 삶을 지지하는 단단한 관계",
+        title: "믿는 사람과 마음을 나눈 순간",
+        description: "성과나 역할을 내려놓고 서로의 진짜 생각을 깊게 나눴을 때",
       },
       {
         id: "creative_signature",
-        title: "내 이름이 남는 창작물",
-        description: "취향과 관점이 분명하게 담겨 나를 대신해 말하는 결과물",
+        title: "내 이름의 결과물을 완성한 순간",
+        description: "취향과 관점이 분명하게 담긴 작업을 세상에 내놓았을 때",
       },
       {
         id: "social_impact",
-        title: "사람을 움직이는 영향력",
-        description: "내 선택과 말이 조직이나 사회의 방향을 실제로 바꾸는 힘",
+        title: "내 제안이 변화를 만든 순간",
+        description: "내 선택과 말로 사람이나 조직의 방향이 실제로 달라졌을 때",
       },
     ],
   },
   {
-    title: "십 년 뒤에도 잘 선택했다고 느끼게 할 것은?",
+    title: "10년 뒤 가장 잘한 선택으로 남기고 싶은 것은?",
     options: [
       {
         id: "health_reserve",
@@ -102,12 +102,12 @@ const maxDiffSeeds: MaxDiffSeed[] = [
     ],
   },
   {
-    title: "커리어의 다음 장을 여는 데 가장 필요한 것은?",
+    title: "다음 커리어 도약 전에 가장 먼저 갖출 무기는?",
     options: [
       {
         id: "support_system",
-        title: "도움을 받을 수 있는 체계",
-        description: "막힐 때 기준과 자원, 경험자의 지원을 바로 구할 수 있는 환경",
+        title: "바로 활용할 지원 체계",
+        description: "막힐 때 예산, 도구와 경험자의 도움을 곧바로 구할 수 있는 환경",
       },
       {
         id: "craft_mastery",
@@ -121,38 +121,38 @@ const maxDiffSeeds: MaxDiffSeed[] = [
       },
       {
         id: "income_ceiling",
-        title: "보상의 큰 상한",
-        description: "성과가 커질수록 소득과 자산도 제한 없이 함께 커지는 구조",
+        title: "성과와 연결된 보상 계약",
+        description: "만든 성과가 클수록 소득과 자산의 몫도 함께 커지는 조건",
       },
     ],
   },
   {
-    title: "일하는 방식을 고를 수 있다면 무엇을 중심에 둘까요?",
+    title: "일하는 하루에 가장 자주 느끼고 싶은 감각은?",
     options: [
       {
         id: "execution_speed",
-        title: "빠르게 결정하고 실행",
-        description: "긴 승인 과정 없이 아이디어를 바로 시험하고 수정하는 속도",
+        title: "결정이 바로 실행되는 속도감",
+        description: "긴 승인 과정 없이 아이디어를 바로 시험하고 수정하는 감각",
       },
       {
         id: "quiet_mind",
-        title: "마음이 조용한 하루",
-        description: "긴급 연락과 갈등이 적어 일을 마치면 생각도 함께 멈추는 상태",
+        title: "방해 없이 깊어지는 평온함",
+        description: "긴급 연락과 갈등 없이 한 가지 일에 차분히 집중하는 감각",
       },
       {
         id: "public_contribution",
-        title: "공공에 기여하는 일",
-        description: "개인의 이익을 넘어 많은 사람의 생활을 낫게 만드는 역할",
+        title: "누군가에게 쓸모 있다는 보람",
+        description: "내 일이 개인의 이익을 넘어 다른 사람의 생활을 낫게 하는 감각",
       },
       {
         id: "intellectual_stimulation",
-        title: "계속 배우는 지적 자극",
-        description: "익숙한 답보다 새로운 질문과 지식을 매일 만나는 환경",
+        title: "새로운 답을 알아가는 자극",
+        description: "익숙한 답 대신 새로운 질문과 지식을 만나며 성장하는 감각",
       },
     ],
   },
   {
-    title: "시간이 지날수록 더 커졌으면 하는 자산은?",
+    title: "시간과 함께 가장 크게 불리고 싶은 자산은?",
     options: [
       {
         id: "home_infrastructure",
@@ -177,52 +177,52 @@ const maxDiffSeeds: MaxDiffSeed[] = [
     ],
   },
   {
-    title: "좋은 일을 만났다고 느끼게 하는 장면은?",
+    title: "좋은 직장이라고 느끼게 할 핵심 환경은?",
     options: [
       {
         id: "wise_mentor",
-        title: "성장을 이끄는 멘토",
-        description: "정답을 대신 주기보다 더 좋은 판단을 하도록 질문해주는 사람",
+        title: "판단을 키워주는 리더",
+        description: "정답을 대신 주기보다 더 좋은 결정을 하도록 질문해주는 상사",
       },
       {
         id: "deep_problem_solving",
-        title: "난도 높은 문제에 빠지는 몰입",
-        description: "시간 가는 줄 모르고 복잡한 원인을 파고들어 해법을 찾는 순간",
+        title: "어려운 문제에 몰입할 시간",
+        description: "복잡한 원인을 충분히 파고들어 제대로 된 해법을 만들 수 있는 환경",
       },
       {
         id: "private_space",
-        title: "방해받지 않는 개인 공간",
-        description: "눈치와 소음 없이 집중하거나 쉴 수 있는 물리적·시간적 영역",
+        title: "방해받지 않는 집중 공간",
+        description: "눈치, 소음과 갑작스러운 호출 없이 혼자 집중할 수 있는 환경",
       },
       {
         id: "mutual_team",
-        title: "서로 돕는 팀의 소속감",
-        description: "경쟁보다 신뢰를 바탕으로 부족한 부분을 자연스럽게 채우는 동료들",
+        title: "서로 빈틈을 채우는 동료",
+        description: "내부 경쟁보다 신뢰를 바탕으로 부족한 부분을 돕는 팀 환경",
       },
     ],
   },
   {
-    title: "다음 기회를 고를 때 마지막까지 남길 기준은?",
+    title: "다음 기회에서도 절대 포기하지 않을 조건은?",
     options: [
       {
         id: "professional_reputation",
-        title: "이름만으로 통하는 전문 평판",
-        description: "어디서 일하든 실력과 신뢰를 먼저 설명해주는 개인 브랜드",
+        title: "전문성이 계속 쌓이는 자리",
+        description: "다음 직장에서도 실력과 신뢰를 설명해 줄 경력 자산이 남는 조건",
       },
       {
         id: "predictable_calendar",
-        title: "약속을 지킬 수 있는 일정",
-        description: "몇 주 뒤의 저녁과 휴가도 취소 걱정 없이 계획하는 생활",
+        title: "개인 약속을 지킬 수 있는 일정",
+        description: "몇 주 뒤의 저녁과 휴가도 취소 걱정 없이 계획할 수 있는 조건",
       },
       {
         id: "cultural_roots",
-        title: "내 언어와 문화가 있는 생활권",
-        description: "설명하지 않아도 통하는 관습과 사람들 속에서 느끼는 편안함",
+        title: "익숙한 언어와 문화의 생활권",
+        description: "설명하지 않아도 통하는 관습과 사람들 곁에서 일할 수 있는 조건",
       },
       {
         id: "reinvention_capacity",
-        title: "새 정체성으로 전환할 능력",
-        description: "산업과 역할이 바뀌어도 배워서 다시 자리 잡을 수 있는 적응력",
+        title: "다른 역할로 전환할 여지",
+        description: "산업과 직무가 바뀌어도 배워서 다시 자리 잡을 수 있는 조건",
       },
     ],
   },
@@ -237,7 +237,7 @@ export const MAXDIFF_QUESTIONS: MaxDiffQuestion[] = maxDiffSeeds.map(
     phase: "가치 우선순위",
     title: seed.title,
     description:
-      "네 가지 모두 좋은 선택입니다. 지금의 조건보다 이상적으로 원하는 삶을 기준으로 답하세요.",
+      "아래 네 가지는 모두 이번 질문에 대한 서로 다른 좋은 답입니다. 이상적으로 원하는 삶을 기준으로 고르세요.",
     optionIds: seed.options.map((option) => option.id),
     optionCopy: Object.fromEntries(
       seed.options.map(({ id, title, description }) => [
@@ -308,21 +308,23 @@ const packageSeeds: PackageSeed[] = [
   },
   {
     id: "q3",
-    title: "같은 보상이라면 어떤 속도를 택하겠어요?",
+    title: "같은 출발 보상에서 3년 뒤까지 본다면?",
     aName: "지속 가능한 리듬",
     a: [
+      "현재 월 가처분소득 500만 원",
       "주 37시간",
       "퇴근 후 운동과 약속 가능",
-      "성장 속도는 완만함",
-      "큰 경쟁 없이 오래 지속",
+      "3년 뒤 예상 가처분소득 600만 원",
+      "책임과 승진이 단계적으로 증가",
     ],
     aVec: { BD: -2.1 },
     bName: "집중 성장기",
     b: [
+      "현재 월 가처분소득 500만 원",
       "주 50시간",
       "퇴근 후 에너지가 적게 남음",
-      "3년간 빠른 성장",
-      "성과와 책임이 크게 증가",
+      "3년 뒤 예상 가처분소득 800만 원",
+      "더 큰 역할과 책임을 빠르게 맡음",
     ],
     bVec: { BD: 2.1 },
     tags: ["balance", "achievement"],

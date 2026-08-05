@@ -38,6 +38,7 @@ export function MaxDiffQuestion({
   const stepGuideRef = useRef<HTMLDivElement>(null);
   const previousSelectionModeRef = useRef(selectionMode);
   const resetSelection = () => onAnswer(resetMaxDiffAnswer());
+  const questionNumber = Number(question.id.replace("m", ""));
 
   useEffect(() => {
     const enteredWorstStep =
@@ -59,20 +60,34 @@ export function MaxDiffQuestion({
 
   return (
     <div>
-      <div className="mb-7">
-        <div className="text-[11px] font-bold uppercase tracking-[0.11em] text-muted-foreground">
-          가치 비교 · 두 단계로 선택
+      <motion.div
+        key={question.id}
+        initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+        className="mb-7 rounded-[22px] border border-primary/20 bg-primary/[0.045] p-5 shadow-[inset_4px_0_0_var(--primary)] sm:p-7"
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-primary px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.12em] text-primary-foreground">
+            가치 질문 {questionNumber} / 8
+          </span>
+          <span className="text-[10px] font-bold text-primary">
+            질문마다 새로운 장면을 비교합니다
+          </span>
+        </div>
+        <div className="mt-4 text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">
+          이번 질문
         </div>
         <h2
           id="question-title"
-          className="mt-3 max-w-[840px] text-balance text-[clamp(1.75rem,4.2vw,3.25rem)] font-black leading-[1.08] tracking-[-0.06em]"
+          className="mt-2 max-w-[880px] break-keep text-[clamp(1.85rem,4.4vw,3.35rem)] font-black leading-[1.12] tracking-[-0.055em]"
         >
           {question.title}
         </h2>
-        <p className="mt-4 max-w-[760px] text-pretty text-[14px] leading-7 text-muted-foreground sm:text-[15px]">
+        <p className="mt-4 max-w-[780px] break-keep text-[13px] font-medium leading-6 text-muted-foreground sm:text-[14px] sm:leading-7">
           {question.description}
         </p>
-      </div>
+      </motion.div>
 
       <div
         ref={stepGuideRef}

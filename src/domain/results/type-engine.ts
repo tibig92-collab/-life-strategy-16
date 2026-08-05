@@ -1,9 +1,11 @@
 import { AXES, AXIS_ORDER } from "@/data/axes";
 import { CAREER_CATALOG } from "@/data/careers";
+import { CAREER_PLAYBOOKS } from "@/data/career-playbooks";
 import { TYPE_PROFILES } from "@/data/types";
 import type {
   AxisKey,
   AxisScoreMap,
+  CareerPlaybook,
   CareerProfile,
   Constraints,
   ScoringResult,
@@ -24,10 +26,12 @@ export interface AxisResult {
   isBoundary: boolean;
 }
 
-export interface CareerMatch extends CareerProfile {
+export interface CareerMatch extends CareerProfile, CareerPlaybook {
   fitScore: number;
   fitLabel: string;
   constraintNotes: string[];
+  bestVersion: string;
+  riskNote: string;
 }
 
 export interface RealityInsight {
@@ -44,6 +48,14 @@ export interface RealityPlan {
   enteredCount: number;
 }
 
+export interface NextMove {
+  horizon: string;
+  title: string;
+  action: string;
+  why: string;
+  doneWhen: string;
+}
+
 export interface AssessmentResult {
   profile: TypeProfile;
   axes: AxisResult[];
@@ -52,6 +64,7 @@ export interface AssessmentResult {
   reliabilityText: string;
   careerMatches: CareerMatch[];
   realityPlan: RealityPlan;
+  nextMoves: NextMove[];
   constraints: Constraints;
   scoring: ScoringResult;
 }
@@ -141,6 +154,8 @@ const maxHoursValue: Record<string, number> = {
 
 function scoreCareerForConstraints(
   career: CareerProfile,
+  playbook: CareerPlaybook,
+  profile: TypeProfile,
   constraints: Constraints,
 ): CareerMatch {
   let fitScore = 10;
@@ -213,8 +228,35 @@ function scoreCareerForConstraints(
     fitScore -= 2;
   }
 
+  const tightHours = maxHours > 0 && maxHours <= 40;
+  const lowVariance =
+    constraints.variance === "월별 변동 거의 불가" ||
+    constraints.variance === "±10% 내외";
+  const noWeekend = constraints.weekend === "정기 근무는 불가";
+
+  let bestVersion = profile.code[1] === "A"
+    ? "방법과 우선순위는 직접 정하되 결과 기준과 권한 범위가 명확한 자리"
+    : "역할·평가 기준과 지원 자원이 문서로 분명한 조직 안의 자리";
+  if (lowVariance && career.incomeVariance !== "stable") {
+    bestVersion = "순수 성과형보다 고정급·리테이너·장기 계약 비중이 높은 버전";
+  } else if (tightHours && career.hoursPattern === "demanding") {
+    bestVersion = "관리 책임보다 전문 기여 비중이 높고 성수기 상한이 명확한 버전";
+  } else if (noWeekend && career.weekendDemand === "common") {
+    bestVersion = "긴급 운영을 별도 팀이 맡고 야간·주말 대응 규칙이 계약된 버전";
+  }
+
+  let riskNote = "같은 직업명이라도 팀·경력 단계에 따라 권한과 노동 강도가 크게 달라집니다.";
+  if (tightHours && career.hoursPattern === "demanding") {
+    riskNote = `${maxHours}시간 상한과 고성과 시즌이 충돌할 수 있어 실제 팀의 최근 3개월 시간을 확인해야 합니다.`;
+  } else if (lowVariance && career.incomeVariance === "variable") {
+    riskNote = "초기 고객 확보 기간과 월별 현금흐름이 허용한 변동 폭을 넘을 수 있습니다.";
+  } else if (noWeekend && career.weekendDemand !== "rare") {
+    riskNote = "마감·고객·시차 때문에 주말 대응이 생길 수 있어 대체휴무보다 발생 빈도를 먼저 물어야 합니다.";
+  }
+
   return {
     ...career,
+    ...playbook,
     fitScore,
     fitLabel:
       fitScore >= 14
@@ -223,6 +265,8 @@ function scoreCareerForConstraints(
           ? "조건 확인 후 유망"
           : "충돌 조건 먼저 조정",
     constraintNotes: constraintNotes.slice(0, 2),
+    bestVersion,
+    riskNote,
   };
 }
 
@@ -233,12 +277,13 @@ export function buildCareerMatches(
   return profile.careerIds
     .flatMap((id) => {
       const careerProfile = CAREER_CATALOG[id];
-      return careerProfile
-        ? [scoreCareerForConstraints(careerProfile, constraints)]
+      const playbook = CAREER_PLAYBOOKS[id];
+      return careerProfile && playbook
+        ? [scoreCareerForConstraints(careerProfile, playbook, profile, constraints)]
         : [];
     })
     .sort((first, second) => second.fitScore - first.fitScore)
-    .slice(0, 4);
+    .slice(0, 3);
 }
 
 export function buildRealityPlan(
@@ -329,7 +374,7 @@ export function buildRealityPlan(
 
   let headline = "현실 조건을 입력하면 추천 경로를 더 좁힐 수 있습니다";
   let summary =
-    "현재 결과는 원하는 삶의 방향을 중심으로 구성했습니다. 소득, 시간, 변동 허용치를 입력하면 직업 추천의 우선순위가 달라집니다.";
+    "이 구역은 유형을 다시 채점하지 않습니다. 소득·시간·변동·주말 조건으로 추천 후보를 걸러내는 현실 필터입니다.";
 
   if (enteredCount) {
     if (maxHours && maxHours <= 40 && achievement) {
@@ -347,10 +392,57 @@ export function buildRealityPlan(
     } else {
       headline = "원하는 방향과 현실 조건을 함께 통과하는 선택 기준";
     }
-    summary = `${enteredCount}개의 현실 조건을 직업 추천 순위와 주의점에 반영했습니다. 같은 4자리 결과라도 이 조건에 따라 추천 경로는 달라집니다.`;
+    summary = `처음 입력한 ${enteredCount}개의 조건으로 직업 후보의 순서와 주의점을 다시 걸렀습니다. 같은 4자리 유형이라도 이 조건이 다르면 추천되는 일의 형태가 달라집니다.`;
   }
 
   return { headline, summary, insights, enteredCount };
+}
+
+export function buildNextMoves(
+  profile: TypeProfile,
+  axes: AxisResult[],
+  constraints: Constraints,
+  careers: CareerMatch[],
+): NextMove[] {
+  const strongestAxis = [...axes].sort(
+    (first, second) =>
+      Math.abs(second.rightScore - 50) - Math.abs(first.rightScore - 50),
+  )[0];
+  const enteredConditions = Object.values(constraints).filter(Boolean).length;
+  const primaryCareer = careers[0];
+  const careerNames = careers
+    .slice(0, 2)
+    .map((career) => career.title)
+    .join(" · ");
+
+  return [
+    {
+      horizon: "이번 주",
+      title: "선택 기준을 한 장으로 고정하기",
+      action: profile.nextSteps[0],
+      why: `${strongestAxis.dominantLabel} 선호가 ${strongestAxis.strengthLabel}이므로, 막연한 직업명보다 이 방향을 실제 조건으로 번역해야 선택이 흔들리지 않습니다.`,
+      doneWhen:
+        "다음 선택에서 반드시 지킬 조건 3개, 교환 가능한 조건 2개, 거절 조건 1개가 숫자와 문장으로 적혀 있으면 완료입니다.",
+    },
+    {
+      horizon: "30일",
+      title: "직업명이 아니라 실제 버전을 검증하기",
+      action: `${careerNames || "상위 직업 후보"}의 현직자와 채용 공고를 비교하고, ${profile.nextSteps[1]}`,
+      why: `${enteredConditions || "아직 입력하지 않은"}개의 현실 조건은 회사와 팀에 따라 달라집니다. 추천 직업이라는 이름만 보고 이동하면 같은 직무에서도 전혀 다른 삶을 살 수 있습니다.`,
+      doneWhen:
+        "현직자 3명과 이야기하고 공고 10개에서 급여 구조·실제 주당 시간·야간 연락·결정권을 같은 표로 비교하면 완료입니다.",
+    },
+    {
+      horizon: "90일",
+      title: "이직보다 먼저 저위험 실험하기",
+      action: primaryCareer
+        ? `${primaryCareer.trialAction} 동시에 ${profile.nextSteps[2]}`
+        : profile.nextSteps[2],
+      why: "흥미와 적합성은 설명을 읽을 때보다 실제 과업을 해봤을 때 훨씬 정확하게 드러납니다. 작은 실험은 현재 기반을 잃지 않고 선택의 증거를 만듭니다.",
+      doneWhen:
+        "실제 결과물 1개, 외부 피드백 3개, 계속할지 멈출지 판단할 기록 1장이 남으면 완료입니다.",
+    },
+  ];
 }
 
 function rankTopValues(
@@ -380,18 +472,21 @@ export function createAssessmentResult(
   constraints: Constraints,
 ): AssessmentResult {
   const profile = TYPE_PROFILES[scoring.typeCode];
+  const axes = buildAxisResults(scoring.normalizedAxisScores);
+  const careerMatches = buildCareerMatches(profile, constraints);
 
   return {
     profile,
-    axes: buildAxisResults(scoring.normalizedAxisScores),
+    axes,
     topValues: rankTopValues(
       scoring.valuePriorities,
       scoring.normalizedAxisScores,
     ),
     conflict: buildConflict(scoring.normalizedAxisScores),
     reliabilityText: getReliabilityText(scoring.consistency.percentage),
-    careerMatches: buildCareerMatches(profile, constraints),
+    careerMatches,
     realityPlan: buildRealityPlan(scoring.normalizedAxisScores, constraints),
+    nextMoves: buildNextMoves(profile, axes, constraints, careerMatches),
     constraints,
     scoring,
   };

@@ -5,8 +5,8 @@ import type {
   QuestionAnswer,
 } from "@/types/assessment";
 
-export const ASSESSMENT_STORAGE_KEY = "lifeStrategy16StateV3";
-export const LEGACY_STORAGE_KEY = "lifeStrategy16StateV2";
+export const ASSESSMENT_STORAGE_KEY = "lifeStrategy16StateV4";
+export const LEGACY_STORAGE_KEY = "lifeStrategy16StateV3";
 
 const maxDiffAnswerSchema = z
   .object({
@@ -22,7 +22,7 @@ const questionAnswerSchema = z.union([
 ]);
 
 const persistedAssessmentSchema = z.object({
-  schemaVersion: z.literal(2),
+  schemaVersion: z.literal(3),
   screen: z.enum(["intro", "quiz", "result"]),
   index: z.number().int().min(0).max(35),
   answers: z.record(z.string(), questionAnswerSchema),
@@ -36,7 +36,7 @@ const persistedAssessmentSchema = z.object({
 });
 
 export const createInitialPersistedState = (): PersistedAssessmentState => ({
-  schemaVersion: 2,
+  schemaVersion: 3,
   screen: "intro",
   index: 0,
   answers: {},
@@ -100,7 +100,7 @@ export function migrateLegacyAssessment(
     };
 
     return {
-      schemaVersion: 2,
+      schemaVersion: 3,
       screen: "intro",
       index: 0,
       answers: {},

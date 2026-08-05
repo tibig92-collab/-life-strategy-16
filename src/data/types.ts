@@ -3,7 +3,7 @@ import type { TypeCode, TypeProfile } from "@/types/assessment";
 export const TYPE_PROFILES: Record<TypeCode, TypeProfile> = {
   SFBR: {
     code: "SFBR",
-    name: "균형을 지키며 기반을 쌓는 생활 건축가",
+    name: "균형을 지키는 생활 건축가",
     kicker: "예측 가능성 · 명확한 역할 · 회복 · 정착",
     summary:
       "흔들리지 않는 경제 기반과 분명한 역할 안에서, 일 밖의 삶과 오래 쌓이는 관계를 지키려는 유형입니다.",
@@ -18,7 +18,7 @@ export const TYPE_PROFILES: Record<TypeCode, TypeProfile> = {
   },
   SFBM: {
     code: "SFBM",
-    name: "안전망을 들고 떠나는 유연한 탐험가",
+    name: "안전하게 이동하는 생활 탐험가",
     kicker: "안정적 보상 · 조직 지원 · 생활 여유 · 이동",
     summary:
       "경제와 업무 구조는 안정적으로 유지하되, 장소와 문화에서는 새로운 경험을 충분히 확보하려는 유형입니다.",
@@ -33,7 +33,7 @@ export const TYPE_PROFILES: Record<TypeCode, TypeProfile> = {
   },
   SFDR: {
     code: "SFDR",
-    name: "체계 안에서 끝까지 성장하는 전문 구축가",
+    name: "체계로 깊어지는 전문 구축가",
     kicker: "안정적 기반 · 검증된 체계 · 높은 성취 · 깊이",
     summary:
       "강한 조직과 명확한 성장 경로를 활용해 한 분야의 전문성과 영향력을 오래 축적하려는 유형입니다.",
@@ -48,7 +48,7 @@ export const TYPE_PROFILES: Record<TypeCode, TypeProfile> = {
   },
   SFDM: {
     code: "SFDM",
-    name: "큰 조직의 자원으로 세계를 누비는 확장가",
+    name: "조직을 발판 삼는 글로벌 확장가",
     kicker: "안전한 플랫폼 · 조직 자원 · 성취 · 글로벌 이동",
     summary:
       "검증된 조직의 지원을 바탕으로 높은 목표를 달성하면서 시장과 국가를 넘나들고 싶은 유형입니다.",
@@ -63,7 +63,7 @@ export const TYPE_PROFILES: Record<TypeCode, TypeProfile> = {
   },
   SABR: {
     code: "SABR",
-    name: "안정된 기반 위에서 내 방식을 지키는 독립 설계자",
+    name: "안정 속 자유를 만드는 독립 설계자",
     kicker: "경제 안전 · 자기 결정 · 생활 여유 · 정착",
     summary:
       "생활의 안전망과 오래 갈 관계는 지키면서, 일하는 방식과 일정은 스스로 통제하고 싶은 유형입니다.",
@@ -78,7 +78,7 @@ export const TYPE_PROFILES: Record<TypeCode, TypeProfile> = {
   },
   SABM: {
     code: "SABM",
-    name: "생활의 안전과 장소 자유를 함께 만드는 유연한 자유인",
+    name: "장소의 경계를 지우는 생활 자유인",
     kicker: "안전한 수입 · 자기 결정 · 여유 · 이동",
     summary:
       "무리한 성취 경쟁은 피하면서 안정적인 수입, 시간 자율성, 장소 이동을 함께 확보하려는 유형입니다.",
@@ -93,7 +93,7 @@ export const TYPE_PROFILES: Record<TypeCode, TypeProfile> = {
   },
   SADR: {
     code: "SADR",
-    name: "내 기준으로 성과를 쌓는 자율적 구축가",
+    name: "내 기준으로 성장하는 전문 사업가",
     kicker: "경제 기반 · 높은 자율 · 성취 · 깊은 축적",
     summary:
       "안정성을 완전히 버리지 않으면서 높은 결정권과 성취를 통해 자기 전문성과 자산을 깊게 키우려는 유형입니다.",
@@ -108,7 +108,7 @@ export const TYPE_PROFILES: Record<TypeCode, TypeProfile> = {
   },
   SADM: {
     code: "SADM",
-    name: "안전망을 갖추고 경계를 넘는 독립 개척자",
+    name: "경계를 넘나드는 독립 개척자",
     kicker: "경제 방어선 · 자율 · 높은 성취 · 이동",
     summary:
       "생활의 안전선을 먼저 만든 뒤 자율성, 성취, 글로벌 이동성을 동시에 확장하려는 유형입니다.",
@@ -123,7 +123,7 @@ export const TYPE_PROFILES: Record<TypeCode, TypeProfile> = {
   },
   OFBR: {
     code: "OFBR",
-    name: "기회를 시험하되 일상을 잃지 않는 현실적 실험가",
+    name: "일상을 지키는 현실 실험가",
     kicker: "성장 기회 · 조직 보호 · 생활 여유 · 정착",
     summary:
       "새로운 보상과 기회는 원하지만 명확한 역할, 회복 가능한 일상, 안정된 생활 기반도 함께 지키려는 유형입니다.",
@@ -138,7 +138,7 @@ export const TYPE_PROFILES: Record<TypeCode, TypeProfile> = {
   },
   OFBM: {
     code: "OFBM",
-    name: "조직의 보호 속에서 새로운 세계를 찾는 이동형 탐험가",
+    name: "조직 안에서 탐색하는 이동형 탐험가",
     kicker: "기회 · 조직 지원 · 여유 · 다양한 경험",
     summary:
       "조직의 제도와 팀을 활용하면서 과도한 경쟁 없이 다양한 시장, 도시, 사람을 경험하려는 유형입니다.",
@@ -153,7 +153,7 @@ export const TYPE_PROFILES: Record<TypeCode, TypeProfile> = {
   },
   OFDR: {
     code: "OFDR",
-    name: "검증된 무대에서 큰 승부를 만드는 체계적 도전자",
+    name: "큰 무대에서 승부하는 체계적 도전자",
     kicker: "높은 상한 · 강한 조직 · 성취 · 전문 기반",
     summary:
       "강한 브랜드와 검증된 구조를 활용해 높은 성과와 보상에 도전하고 한 분야의 영향력을 깊게 만들려는 유형입니다.",
@@ -168,7 +168,7 @@ export const TYPE_PROFILES: Record<TypeCode, TypeProfile> = {
   },
   OFDM: {
     code: "OFDM",
-    name: "세계의 큰 무대를 옮겨 다니는 글로벌 성취가",
+    name: "세계를 무대로 성취하는 글로벌 리더",
     kicker: "큰 기회 · 조직 자원 · 고성과 · 글로벌 탐색",
     summary:
       "강한 조직의 자원을 활용해 큰 성과를 만들고 국가와 시장을 넘나드는 확장을 원하는 유형입니다.",
@@ -183,7 +183,7 @@ export const TYPE_PROFILES: Record<TypeCode, TypeProfile> = {
   },
   OABR: {
     code: "OABR",
-    name: "한 분야를 내 사업으로 키우는 독립 사업가",
+    name: "한 시장을 키우는 독립 사업가",
     kicker: "사업 기회 · 결정권 · 생활 균형 · 지역·분야의 깊이",
     summary:
       "높은 기회와 자율성을 추구하면서도 관계, 전문성, 브랜드는 한곳에 깊게 축적하려는 유형입니다.",
@@ -198,7 +198,7 @@ export const TYPE_PROFILES: Record<TypeCode, TypeProfile> = {
   },
   OABM: {
     code: "OABM",
-    name: "기회를 따라 경계를 넘는 자유로운 기회 추적자",
+    name: "기회를 따라 이동하는 자유 기획자",
     kicker: "높은 상한 · 자율 · 생활 선택권 · 이동",
     summary:
       "높은 보상 가능성과 결정권, 장소 이동을 중시하면서 과도한 조직 경쟁에는 얽매이고 싶지 않은 유형입니다.",
@@ -213,7 +213,7 @@ export const TYPE_PROFILES: Record<TypeCode, TypeProfile> = {
   },
   OADR: {
     code: "OADR",
-    name: "내 결정으로 판을 키우는 자율적 확장가",
+    name: "내 결정으로 확장하는 자율 사업가",
     kicker: "큰 기회 · 높은 통제권 · 성취 · 깊은 자산",
     summary:
       "위험을 감수하고 결정권을 확보해 큰 성과를 만들며 한 분야의 사업과 영향력을 깊게 키우려는 유형입니다.",
@@ -228,7 +228,7 @@ export const TYPE_PROFILES: Record<TypeCode, TypeProfile> = {
   },
   OADM: {
     code: "OADM",
-    name: "새 시장을 만들며 계속 이동하는 자유 개척자",
+    name: "새 시장을 개척하는 자유 창업가",
     kicker: "기회 · 자율 · 높은 성취 · 탐색",
     summary:
       "기회, 결정권, 성취, 이동을 모두 강하게 원하며 높은 변동과 책임을 감수하고 새로운 시장을 만드는 유형입니다.",
