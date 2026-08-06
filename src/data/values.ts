@@ -3,39 +3,39 @@ import type { ValueItem } from "@/types/assessment";
 const sharedValueMetadata = {
   locale: "ko-KR" as const,
   active: true,
-  version: 3,
+  version: 4,
 };
 
 export const VALUE_ITEMS: Record<string, ValueItem> = {
   financial_runway: {
     ...sharedValueMetadata,
     id: "financial_runway",
-    title: "1년치 생활비 여유",
-    description: "수입이 없어도 조급해지지 않고 다음 선택을 준비할 수 있는 현금 여유",
+    title: "돈이 주는 선택의 여유",
+    description: "경제적 압박 때문에 원치 않는 선택을 서두르지 않아도 되는 힘",
     axisVector: { SO: -1.6, BD: -0.2 },
     tags: ["stability", "money", "safety"],
   },
   decision_ownership: {
     ...sharedValueMetadata,
     id: "decision_ownership",
-    title: "내 판단으로 정할 권한",
-    description: "무엇을 왜 할지 남의 승인보다 내 판단으로 정할 수 있는 권한",
+    title: "결정권이 주는 실행 주도성",
+    description: "중요한 목표·시간·방식을 남의 승인 없이 정하고 실행하는 힘",
     axisVector: { FA: 1.6, SO: 0.2 },
     tags: ["autonomy", "decision"],
   },
   earned_breakthrough: {
     ...sharedValueMetadata,
     id: "earned_breakthrough",
-    title: "실력을 증명할 대표 성과",
-    description: "새로운 기회 앞에서 내 실력을 대신 설명해 줄 뚜렷한 성공 경험",
+    title: "성과가 주는 다음 기회",
+    description: "이미 만든 결과가 실력을 증명해 더 큰 역할과 기회를 불러오는 힘",
     axisVector: { BD: 1.55, SO: 0.25 },
     tags: ["achievement", "growth"],
   },
   restart_anywhere: {
     ...sharedValueMetadata,
     id: "restart_anywhere",
-    title: "어디서든 일할 수 있는 기술",
-    description: "도시나 국가가 바뀌어도 수입과 생활을 다시 만들 수 있는 능력",
+    title: "기술이 주는 이동 가능성",
+    description: "도시·국가·조직이 달라져도 다시 일과 수입을 만들 수 있는 힘",
     axisVector: { RM: 1.65, FA: 0.2 },
     tags: ["mobility", "freedom"],
   },

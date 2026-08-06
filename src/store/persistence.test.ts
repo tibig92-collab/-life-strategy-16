@@ -20,7 +20,7 @@ describe("assessment persistence", () => {
     });
 
     expect(parsePersistedAssessment(serialized)).toMatchObject({
-      schemaVersion: 4,
+      schemaVersion: 5,
       screen: "quiz",
       index: 4,
       answers: {
@@ -54,7 +54,7 @@ describe("assessment persistence", () => {
     );
 
     expect(migrated).toMatchObject({
-      schemaVersion: 4,
+      schemaVersion: 5,
       screen: "intro",
       index: 0,
       answers: {},

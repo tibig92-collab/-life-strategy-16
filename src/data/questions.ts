@@ -27,10 +27,10 @@ interface MaxDiffSeed {
 
 const maxDiffSeeds: MaxDiffSeed[] = [
   {
-    title: "삶의 큰 변화를 앞두고, 가장 먼저 확보하고 싶은 준비는?",
+    title: "원하는 삶을 스스로 선택하게 해주는 힘 중, 가장 중요한 것은?",
     description:
-      "네 보기는 모두 큰 변화를 시작하기 전에 미리 확보해 두고 싶은 준비입니다.",
-    answerUnit: "transition-readiness",
+      "네 보기는 모두 원하는 방향을 선택하고 실행할 수 있게 해주는 서로 다른 힘입니다.",
+    answerUnit: "life-choice-power",
     optionIds: [
       "financial_runway",
       "decision_ownership",

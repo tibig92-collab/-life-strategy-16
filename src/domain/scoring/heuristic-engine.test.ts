@@ -76,10 +76,21 @@ describe("assessment contracts", () => {
       new Set(MAXDIFF_QUESTIONS.map((question) => question.description)),
     ).toHaveLength(8);
 
-    const [transition, day, decade, growth, , , , criteria] =
+    const [choicePower, day, decade, growth, , , , criteria] =
       MAXDIFF_QUESTIONS;
 
-    expect(transition.title).not.toContain("갖춘다면");
+    expect(choicePower.answerUnit).toBe("life-choice-power");
+    expect(choicePower.title).not.toContain("준비");
+    expect(
+      choicePower.optionIds.every((id) =>
+        choicePower.optionCopy[id].title.includes("주는"),
+      ),
+    ).toBe(true);
+    expect(
+      choicePower.optionIds.every((id) =>
+        choicePower.optionCopy[id].description.endsWith("힘"),
+      ),
+    ).toBe(true);
     expect(
       day.optionIds
         .map((id) => day.optionCopy[id].description)
