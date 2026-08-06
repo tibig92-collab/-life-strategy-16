@@ -5,6 +5,15 @@ export type Choice = "A" | "B";
 export type Locale = "ko-KR";
 export type QuestionSection = "maxdiff" | "package" | "consistency";
 export type QuestionType = "maxdiff" | "package" | "consistency";
+export type MaxDiffAnswerUnit =
+  | "transition-readiness"
+  | "end-of-day-satisfaction"
+  | "long-term-decision"
+  | "career-growth-path"
+  | "work-satisfaction"
+  | "compounding-life-asset"
+  | "workplace-environment"
+  | "opportunity-nonnegotiable";
 export type TypeCode =
   | "SFBR"
   | "SFBM"
@@ -46,6 +55,7 @@ export interface QuestionMetadata {
 export interface MaxDiffQuestion extends QuestionMetadata {
   questionType: "maxdiff";
   section: "maxdiff";
+  answerUnit: MaxDiffAnswerUnit;
   optionIds: string[];
   optionCopy: Record<string, Pick<ValueItem, "title" | "description">>;
 }
@@ -163,7 +173,7 @@ export interface CareerPlaybook {
 export type AssessmentScreen = "intro" | "quiz" | "result";
 
 export interface PersistedAssessmentState {
-  schemaVersion: 3;
+  schemaVersion: 4;
   screen: AssessmentScreen;
   index: number;
   answers: AssessmentAnswers;

@@ -1,9 +1,11 @@
+import { VALUE_ITEMS } from "@/data/values";
 import type {
   AssessmentQuestion,
   AxisKey,
   AxisVector,
   Choice,
   ConsistencyQuestion,
+  MaxDiffAnswerUnit,
   MaxDiffQuestion,
   PackageQuestion,
   QuestionMetadata,
@@ -18,212 +20,106 @@ const sharedMetadata = {
 
 interface MaxDiffSeed {
   title: string;
-  options: Array<{
-    id: string;
-    title: string;
-    description: string;
-  }>;
+  description: string;
+  answerUnit: MaxDiffAnswerUnit;
+  optionIds: [string, string, string, string];
 }
 
 const maxDiffSeeds: MaxDiffSeed[] = [
   {
-    title: "새 삶을 시작하며 하나만 먼저 갖춘다면?",
-    options: [
-      {
-        id: "financial_runway",
-        title: "1년치 생활비",
-        description: "수입이 끊겨도 서두르지 않고 다음 선택을 준비할 수 있는 현금",
-      },
-      {
-        id: "decision_ownership",
-        title: "최종 결정권",
-        description: "무엇을 왜 할지 남의 승인보다 내 판단으로 정할 수 있는 권한",
-      },
-      {
-        id: "earned_breakthrough",
-        title: "대표 성과 하나",
-        description: "새로운 기회를 열 때 실력을 대신 증명해 줄 뚜렷한 성공 경험",
-      },
-      {
-        id: "restart_anywhere",
-        title: "어디서든 통하는 기술",
-        description: "도시나 국가가 바뀌어도 다시 수입과 생활을 만들 수 있는 능력",
-      },
+    title: "삶의 큰 변화를 앞두고, 가장 먼저 확보하고 싶은 준비는?",
+    description:
+      "네 보기는 모두 큰 변화를 시작하기 전에 미리 확보해 두고 싶은 준비입니다.",
+    answerUnit: "transition-readiness",
+    optionIds: [
+      "financial_runway",
+      "decision_ownership",
+      "earned_breakthrough",
+      "restart_anywhere",
     ],
   },
   {
-    title: "오늘을 잘 살았다고 느끼게 하는 순간은?",
-    options: [
-      {
-        id: "slow_morning",
-        title: "여유롭게 하루를 연 순간",
-        description: "알람과 출근에 쫓기지 않고 내 리듬으로 아침을 시작했을 때",
-      },
-      {
-        id: "trusted_circle",
-        title: "믿는 사람과 마음을 나눈 순간",
-        description: "성과나 역할을 내려놓고 서로의 진짜 생각을 깊게 나눴을 때",
-      },
-      {
-        id: "creative_signature",
-        title: "내 이름의 결과물을 완성한 순간",
-        description: "취향과 관점이 분명하게 담긴 작업을 세상에 내놓았을 때",
-      },
-      {
-        id: "social_impact",
-        title: "내 제안이 변화를 만든 순간",
-        description: "내 선택과 말로 사람이나 조직의 방향이 실제로 달라졌을 때",
-      },
+    title: "이상적인 하루를 마쳤을 때, 가장 크게 남고 싶은 만족은?",
+    description:
+      "네 보기는 모두 하루가 끝난 뒤 마음에 남길 수 있는 서로 다른 만족입니다.",
+    answerUnit: "end-of-day-satisfaction",
+    optionIds: [
+      "slow_morning",
+      "trusted_circle",
+      "creative_signature",
+      "social_impact",
     ],
   },
   {
-    title: "10년 뒤 가장 잘한 선택으로 남기고 싶은 것은?",
-    options: [
-      {
-        id: "health_reserve",
-        title: "건강을 지킬 체력",
-        description: "일을 오래 해도 몸과 마음을 회복할 에너지가 남는 상태",
-      },
-      {
-        id: "family_proximity",
-        title: "가족과 가까운 생활",
-        description: "중요한 순간에 이동 부담 없이 서로의 곁을 지키는 거리",
-      },
-      {
-        id: "cultural_immersion",
-        title: "낯선 문화에서 살아본 경험",
-        description: "여행을 넘어 다른 언어와 생활 방식 안에서 지낸 시간",
-      },
-      {
-        id: "industry_recognition",
-        title: "업계가 알아주는 명성",
-        description: "내 이름이 실력과 신뢰의 기준으로 통하는 전문적 평판",
-      },
+    title: "10년 뒤 돌아봤을 때, 가장 잘했다고 말하고 싶은 결정은?",
+    description:
+      "네 보기는 모두 앞으로 10년 동안 내가 직접 내릴 수 있는 결정입니다.",
+    answerUnit: "long-term-decision",
+    optionIds: [
+      "health_reserve",
+      "family_proximity",
+      "cultural_immersion",
+      "industry_recognition",
     ],
   },
   {
-    title: "다음 커리어 도약 전에 가장 먼저 갖출 무기는?",
-    options: [
-      {
-        id: "support_system",
-        title: "바로 활용할 지원 체계",
-        description: "막힐 때 예산, 도구와 경험자의 도움을 곧바로 구할 수 있는 환경",
-      },
-      {
-        id: "craft_mastery",
-        title: "한 기술의 압도적 숙련",
-        description: "오랜 시간 한 분야를 파고들어 대체하기 어려운 실력을 갖는 것",
-      },
-      {
-        id: "cross_domain_range",
-        title: "여러 분야를 잇는 감각",
-        description: "서로 다른 산업과 역할의 언어를 연결해 새 해법을 만드는 능력",
-      },
-      {
-        id: "income_ceiling",
-        title: "성과와 연결된 보상 계약",
-        description: "만든 성과가 클수록 소득과 자산의 몫도 함께 커지는 조건",
-      },
+    title: "다음 커리어에서 가장 원하는 성장 경로는?",
+    description:
+      "네 보기는 모두 다음 커리어에서 선택할 수 있는 서로 다른 성장 경로입니다.",
+    answerUnit: "career-growth-path",
+    optionIds: [
+      "support_system",
+      "craft_mastery",
+      "cross_domain_range",
+      "income_ceiling",
     ],
   },
   {
-    title: "일하는 하루에 가장 자주 느끼고 싶은 감각은?",
-    options: [
-      {
-        id: "execution_speed",
-        title: "결정이 바로 실행되는 속도감",
-        description: "긴 승인 과정 없이 아이디어를 바로 시험하고 수정하는 감각",
-      },
-      {
-        id: "quiet_mind",
-        title: "방해 없이 깊어지는 평온함",
-        description: "긴급 연락과 갈등 없이 한 가지 일에 차분히 집중하는 감각",
-      },
-      {
-        id: "public_contribution",
-        title: "누군가에게 쓸모 있다는 보람",
-        description: "내 일이 개인의 이익을 넘어 다른 사람의 생활을 낫게 하는 감각",
-      },
-      {
-        id: "intellectual_stimulation",
-        title: "새로운 답을 알아가는 자극",
-        description: "익숙한 답 대신 새로운 질문과 지식을 만나며 성장하는 감각",
-      },
+    title: "일하는 동안 가장 자주 느끼고 싶은 만족은?",
+    description:
+      "네 보기는 모두 일을 하는 과정에서 반복해서 느낄 수 있는 만족입니다.",
+    answerUnit: "work-satisfaction",
+    optionIds: [
+      "execution_speed",
+      "quiet_mind",
+      "public_contribution",
+      "intellectual_stimulation",
     ],
   },
   {
-    title: "시간과 함께 가장 크게 불리고 싶은 자산은?",
-    options: [
-      {
-        id: "home_infrastructure",
-        title: "내 집과 익숙한 생활권",
-        description: "주거, 병원, 취미와 단골 장소가 편안하게 연결된 기반",
-      },
-      {
-        id: "long_friendships",
-        title: "십 년 넘게 이어지는 우정",
-        description: "삶의 여러 시기를 함께 지나 서로를 깊이 이해하는 관계",
-      },
-      {
-        id: "body_of_work",
-        title: "세상에 남을 작업 기록",
-        description: "프로젝트와 글, 제품이 쌓여 하나의 선명한 궤적이 되는 것",
-      },
-      {
-        id: "multiple_income_streams",
-        title: "여러 곳에서 들어오는 수입",
-        description: "한 직장이나 고객이 흔들려도 유지되는 복수의 현금흐름",
-      },
+    title: "시간이 흐를수록 가장 많이 축적하고 싶은 삶의 자산은?",
+    description:
+      "여기서 자산은 돈뿐 아니라 시간이 흐르며 삶에 쌓이는 기반을 뜻합니다.",
+    answerUnit: "compounding-life-asset",
+    optionIds: [
+      "home_infrastructure",
+      "long_friendships",
+      "body_of_work",
+      "multiple_income_streams",
     ],
   },
   {
-    title: "좋은 직장이라고 느끼게 할 핵심 환경은?",
-    options: [
-      {
-        id: "wise_mentor",
-        title: "판단을 키워주는 리더",
-        description: "정답을 대신 주기보다 더 좋은 결정을 하도록 질문해주는 상사",
-      },
-      {
-        id: "deep_problem_solving",
-        title: "어려운 문제에 몰입할 시간",
-        description: "복잡한 원인을 충분히 파고들어 제대로 된 해법을 만들 수 있는 환경",
-      },
-      {
-        id: "private_space",
-        title: "방해받지 않는 집중 공간",
-        description: "눈치, 소음과 갑작스러운 호출 없이 혼자 집중할 수 있는 환경",
-      },
-      {
-        id: "mutual_team",
-        title: "서로 빈틈을 채우는 동료",
-        description: "내부 경쟁보다 신뢰를 바탕으로 부족한 부분을 돕는 팀 환경",
-      },
+    title: "좋은 직장을 결정하는 가장 중요한 환경 요소는?",
+    description:
+      "네 보기는 모두 직장 안에서 실제로 경험하게 되는 서로 다른 환경 요소입니다.",
+    answerUnit: "workplace-environment",
+    optionIds: [
+      "wise_mentor",
+      "deep_problem_solving",
+      "private_space",
+      "mutual_team",
     ],
   },
   {
-    title: "다음 기회에서도 절대 포기하지 않을 조건은?",
-    options: [
-      {
-        id: "professional_reputation",
-        title: "전문성이 계속 쌓이는 자리",
-        description: "다음 직장에서도 실력과 신뢰를 설명해 줄 경력 자산이 남는 조건",
-      },
-      {
-        id: "predictable_calendar",
-        title: "개인 약속을 지킬 수 있는 일정",
-        description: "몇 주 뒤의 저녁과 휴가도 취소 걱정 없이 계획할 수 있는 조건",
-      },
-      {
-        id: "cultural_roots",
-        title: "익숙한 언어와 문화의 생활권",
-        description: "설명하지 않아도 통하는 관습과 사람들 곁에서 일할 수 있는 조건",
-      },
-      {
-        id: "reinvention_capacity",
-        title: "다른 역할로 전환할 여지",
-        description: "산업과 직무가 바뀌어도 배워서 다시 자리 잡을 수 있는 조건",
-      },
+    title: "다음 기회를 고를 때, 끝까지 지키고 싶은 기준은?",
+    description:
+      "네 보기는 모두 다음 기회를 선택할 때 양보하거나 지킬 수 있는 기준입니다.",
+    answerUnit: "opportunity-nonnegotiable",
+    optionIds: [
+      "professional_reputation",
+      "predictable_calendar",
+      "cultural_roots",
+      "reinvention_capacity",
     ],
   },
 ];
@@ -236,19 +132,20 @@ export const MAXDIFF_QUESTIONS: MaxDiffQuestion[] = maxDiffSeeds.map(
     questionType: "maxdiff",
     phase: "가치 우선순위",
     title: seed.title,
-    description:
-      "아래 네 가지는 모두 이번 질문에 대한 서로 다른 좋은 답입니다. 이상적으로 원하는 삶을 기준으로 고르세요.",
-    optionIds: seed.options.map((option) => option.id),
+    description: seed.description,
+    answerUnit: seed.answerUnit,
+    optionIds: seed.optionIds,
     optionCopy: Object.fromEntries(
-      seed.options.map(({ id, title, description }) => [
-        id,
-        { title, description },
-      ]),
+      seed.optionIds.map((id) => {
+        const { title, description } = VALUE_ITEMS[id];
+        return [id, { title, description }];
+      }),
     ),
     axisWeights: {},
     tags: ["maxdiff", "values"],
     difficulty: 2,
     reverseKey: null,
+    version: 2,
   }),
 );
 

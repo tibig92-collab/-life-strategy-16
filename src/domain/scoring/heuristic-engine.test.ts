@@ -61,8 +61,46 @@ describe("assessment contracts", () => {
     for (const question of MAXDIFF_QUESTIONS) {
       for (const id of question.optionIds) {
         expect(question.optionCopy[id].title).toBe(VALUE_ITEMS[id].title);
+        expect(question.optionCopy[id].description).toBe(
+          VALUE_ITEMS[id].description,
+        );
       }
     }
+  });
+
+  it("keeps each value question inside one explicit answer unit", () => {
+    expect(
+      new Set(MAXDIFF_QUESTIONS.map((question) => question.answerUnit)),
+    ).toHaveLength(8);
+    expect(
+      new Set(MAXDIFF_QUESTIONS.map((question) => question.description)),
+    ).toHaveLength(8);
+
+    const [transition, day, decade, growth, , , , criteria] =
+      MAXDIFF_QUESTIONS;
+
+    expect(transition.title).not.toContain("갖춘다면");
+    expect(
+      day.optionIds
+        .map((id) => day.optionCopy[id].description)
+        .join(" "),
+    ).not.toContain("아침");
+    expect(
+      decade.optionIds.every((id) =>
+        decade.optionCopy[id].title.endsWith("선택"),
+      ),
+    ).toBe(true);
+    expect(growth.title).not.toContain("무기");
+    expect(
+      growth.optionIds.every((id) =>
+        growth.optionCopy[id].title.endsWith("성장"),
+      ),
+    ).toBe(true);
+    expect(
+      criteria.optionIds.every((id) =>
+        criteria.optionCopy[id].title.endsWith("것"),
+      ),
+    ).toBe(true);
   });
 
   it("makes the growth tradeoff explicit instead of promising faster growth for the same outcome", () => {
