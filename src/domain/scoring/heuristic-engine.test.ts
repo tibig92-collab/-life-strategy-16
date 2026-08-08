@@ -76,21 +76,35 @@ describe("assessment contracts", () => {
       new Set(MAXDIFF_QUESTIONS.map((question) => question.description)),
     ).toHaveLength(8);
 
-    const [choicePower, day, decade, growth, , , , criteria] =
+    const [choiceResources, day, decade, growth, , , , criteria] =
       MAXDIFF_QUESTIONS;
 
-    expect(choicePower.answerUnit).toBe("life-choice-power");
-    expect(choicePower.title).not.toContain("준비");
+    expect(choiceResources.answerUnit).toBe("life-choice-resource");
+    expect(choiceResources.title).toBe(
+      "원하는 삶을 선택하고 실행할 때, 가장 중요한 자원은 무엇인가요?",
+    );
+    expect(choiceResources.title).not.toContain("힘");
+    expect(choiceResources.description).not.toContain("힘");
     expect(
-      choicePower.optionIds.every((id) =>
-        choicePower.optionCopy[id].title.includes("주는"),
+      choiceResources.optionIds.map(
+        (id) => choiceResources.optionCopy[id].title,
       ),
-    ).toBe(true);
+    ).toEqual([
+      "충분한 현금 여유",
+      "스스로 결정할 권한",
+      "실력을 증명한 성과",
+      "장소를 바꿔도 통하는 기술",
+    ]);
     expect(
-      choicePower.optionIds.every((id) =>
-        choicePower.optionCopy[id].description.endsWith("힘"),
+      choiceResources.optionIds.map(
+        (id) => choiceResources.optionCopy[id].description,
       ),
-    ).toBe(true);
+    ).toEqual([
+      "수입이 잠시 없어도 원치 않는 선택을 서두르지 않을 만큼 확보해 둔 돈",
+      "중요한 목표·시간·방식을 남의 승인 없이 정하고 실행할 수 있는 권한",
+      "더 큰 역할이나 기회를 선택할 때 내 역량의 근거가 되는 검증된 결과",
+      "도시·국가·조직이 달라져도 다시 일과 수입을 만들 수 있는 기술",
+    ]);
     expect(
       day.optionIds
         .map((id) => day.optionCopy[id].description)

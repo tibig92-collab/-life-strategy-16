@@ -27,10 +27,10 @@ interface MaxDiffSeed {
 
 const maxDiffSeeds: MaxDiffSeed[] = [
   {
-    title: "원하는 삶을 스스로 선택하게 해주는 힘 중, 가장 중요한 것은?",
+    title: "원하는 삶을 선택하고 실행할 때, 가장 중요한 자원은 무엇인가요?",
     description:
-      "네 보기는 모두 원하는 방향을 선택하고 실행할 수 있게 해주는 서로 다른 힘입니다.",
-    answerUnit: "life-choice-power",
+      "네 보기는 모두 원하는 선택을 현실로 옮길 때 직접 활용할 수 있는 자원입니다.",
+    answerUnit: "life-choice-resource",
     optionIds: [
       "financial_runway",
       "decision_ownership",
