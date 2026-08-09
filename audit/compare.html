@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Life Strategy 16 visual comparison</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 24px;
+        color: #17191f;
+        background: #e9ebf0;
+        font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      h1 { margin: 0 0 20px; font-size: 20px; }
+      h2 { margin: 0 0 10px; font-size: 14px; }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        align-items: start;
+        margin-bottom: 28px;
+      }
+      figure {
+        margin: 0;
+        overflow: hidden;
+        border: 1px solid #d3d6dd;
+        border-radius: 16px;
+        background: white;
+      }
+      figcaption {
+        padding: 10px 12px;
+        border-bottom: 1px solid #e1e3e8;
+        font-weight: 700;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Life Strategy 16 — source / implementation</h1>
+
+    <h2>Intro · 390 × 844 viewport</h2>
+    <div class="row">
+      <figure>
+        <figcaption>Source prototype</figcaption>
+        <img src="./source/00-intro-mobile.png" alt="Source mobile intro" />
+      </figure>
+      <figure>
+        <figcaption>Next.js implementation</figcaption>
+        <img src="./implementation/00-intro-mobile.png" alt="Implementation mobile intro" />
+      </figure>
+    </div>
+
+    <h2>Intro · 1000 × 1000 viewport</h2>
+    <div class="row">
+      <figure>
+        <figcaption>Source prototype</figcaption>
+        <img src="./source/01-intro-desktop-1000.png" alt="Source intro" />
+      </figure>
+      <figure>
+        <figcaption>Next.js implementation</figcaption>
+        <img src="./implementation/01-intro-desktop.png" alt="Implementation intro" />
+      </figure>
+    </div>
+
+    <h2>MaxDiff · 390 × 844 viewport</h2>
+    <div class="row">
+      <figure>
+        <figcaption>Source prototype</figcaption>
+        <img src="./source/03-maxdiff-mobile.png" alt="Source MaxDiff" />
+      </figure>
+      <figure>
+        <figcaption>Next.js implementation</figcaption>
+        <img src="./implementation/02-maxdiff-mobile.png" alt="Implementation MaxDiff" />
+      </figure>
+    </div>
+
+    <h2>Result · 390 × 844 viewport</h2>
+    <div class="row">
+      <figure>
+        <figcaption>Source prototype</figcaption>
+        <img src="./source/05-result-mobile.png" alt="Source result" />
+      </figure>
+      <figure>
+        <figcaption>Next.js implementation</figcaption>
+        <img src="./implementation/05-result-mobile.png" alt="Implementation result" />
+      </figure>
+    </div>
+  </body>
+</html>
