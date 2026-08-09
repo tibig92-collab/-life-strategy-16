@@ -76,35 +76,43 @@ describe("assessment contracts", () => {
       new Set(MAXDIFF_QUESTIONS.map((question) => question.description)),
     ).toHaveLength(8);
 
-    const [choiceResources, day, decade, growth, , , , criteria] =
+    const [lifeCondition, day, decade, growth, , , , criteria] =
       MAXDIFF_QUESTIONS;
 
-    expect(choiceResources.answerUnit).toBe("life-choice-resource");
-    expect(choiceResources.title).toBe(
-      "원하는 삶을 선택하고 실행할 때, 가장 중요한 자원은 무엇인가요?",
+    expect(lifeCondition.answerUnit).toBe("nonnegotiable-life-condition");
+    expect(lifeCondition.title).toBe(
+      "이상적인 삶에서 가장 놓치고 싶지 않은 조건을 고르세요.",
     );
-    expect(choiceResources.title).not.toContain("힘");
-    expect(choiceResources.description).not.toContain("힘");
     expect(
-      choiceResources.optionIds.map(
-        (id) => choiceResources.optionCopy[id].title,
+      lifeCondition.optionIds.map(
+        (id) => lifeCondition.optionCopy[id].title,
       ),
     ).toEqual([
-      "충분한 현금 여유",
-      "스스로 결정할 권한",
-      "실력을 증명한 성과",
-      "장소를 바꿔도 통하는 기술",
+      "경제적으로 안정된 생활",
+      "중요한 결정을 직접 내리는 생활",
+      "높은 목표를 이루며 성장하는 생활",
+      "장소에 얽매이지 않는 생활",
     ]);
     expect(
-      choiceResources.optionIds.map(
-        (id) => choiceResources.optionCopy[id].description,
+      lifeCondition.optionIds.map(
+        (id) => lifeCondition.optionCopy[id].description,
       ),
     ).toEqual([
-      "수입이 잠시 없어도 원치 않는 선택을 서두르지 않을 만큼 확보해 둔 돈",
-      "중요한 목표·시간·방식을 남의 승인 없이 정하고 실행할 수 있는 권한",
-      "더 큰 역할이나 기회를 선택할 때 내 역량의 근거가 되는 검증된 결과",
-      "도시·국가·조직이 달라져도 다시 일과 수입을 만들 수 있는 기술",
+      "수입 공백이 생겨도 원치 않는 선택을 서두르지 않아도 되는 삶",
+      "중요한 목표·시간·방식을 남의 승인 없이 스스로 정할 수 있는 삶",
+      "도전한 결과가 실력을 증명하고 더 큰 기회로 이어지는 삶",
+      "도시·국가·조직이 달라져도 일과 수입을 이어갈 수 있는 삶",
     ]);
+    expect(
+      lifeCondition.optionIds.every((id) =>
+        lifeCondition.optionCopy[id].title.endsWith("생활"),
+      ),
+    ).toBe(true);
+    expect(
+      lifeCondition.optionIds.every((id) =>
+        lifeCondition.optionCopy[id].description.endsWith("삶"),
+      ),
+    ).toBe(true);
     expect(
       day.optionIds
         .map((id) => day.optionCopy[id].description)

@@ -6,7 +6,7 @@ export type Locale = "ko-KR";
 export type QuestionSection = "maxdiff" | "package" | "consistency";
 export type QuestionType = "maxdiff" | "package" | "consistency";
 export type MaxDiffAnswerUnit =
-  | "life-choice-resource"
+  | "nonnegotiable-life-condition"
   | "end-of-day-satisfaction"
   | "long-term-decision"
   | "career-growth-path"
@@ -173,7 +173,7 @@ export interface CareerPlaybook {
 export type AssessmentScreen = "intro" | "quiz" | "result";
 
 export interface PersistedAssessmentState {
-  schemaVersion: 6;
+  schemaVersion: 7;
   screen: AssessmentScreen;
   index: number;
   answers: AssessmentAnswers;

@@ -27,10 +27,10 @@ interface MaxDiffSeed {
 
 const maxDiffSeeds: MaxDiffSeed[] = [
   {
-    title: "원하는 삶을 선택하고 실행할 때, 가장 중요한 자원은 무엇인가요?",
+    title: "이상적인 삶에서 가장 놓치고 싶지 않은 조건을 고르세요.",
     description:
-      "네 보기는 모두 원하는 선택을 현실로 옮길 때 직접 활용할 수 있는 자원입니다.",
-    answerUnit: "life-choice-resource",
+      "지금 가능한지가 아니라, 앞으로 원하는 삶을 기준으로 답하세요.",
+    answerUnit: "nonnegotiable-life-condition",
     optionIds: [
       "financial_runway",
       "decision_ownership",

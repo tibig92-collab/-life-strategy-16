@@ -3,43 +3,43 @@ import type { ValueItem } from "@/types/assessment";
 const sharedValueMetadata = {
   locale: "ko-KR" as const,
   active: true,
-  version: 5,
+  version: 6,
 };
 
 export const VALUE_ITEMS: Record<string, ValueItem> = {
   financial_runway: {
     ...sharedValueMetadata,
     id: "financial_runway",
-    title: "충분한 현금 여유",
+    title: "경제적으로 안정된 생활",
     description:
-      "수입이 잠시 없어도 원치 않는 선택을 서두르지 않을 만큼 확보해 둔 돈",
+      "수입 공백이 생겨도 원치 않는 선택을 서두르지 않아도 되는 삶",
     axisVector: { SO: -1.6, BD: -0.2 },
     tags: ["stability", "money", "safety"],
   },
   decision_ownership: {
     ...sharedValueMetadata,
     id: "decision_ownership",
-    title: "스스로 결정할 권한",
+    title: "중요한 결정을 직접 내리는 생활",
     description:
-      "중요한 목표·시간·방식을 남의 승인 없이 정하고 실행할 수 있는 권한",
+      "중요한 목표·시간·방식을 남의 승인 없이 스스로 정할 수 있는 삶",
     axisVector: { FA: 1.6, SO: 0.2 },
     tags: ["autonomy", "decision"],
   },
   earned_breakthrough: {
     ...sharedValueMetadata,
     id: "earned_breakthrough",
-    title: "실력을 증명한 성과",
+    title: "높은 목표를 이루며 성장하는 생활",
     description:
-      "더 큰 역할이나 기회를 선택할 때 내 역량의 근거가 되는 검증된 결과",
+      "도전한 결과가 실력을 증명하고 더 큰 기회로 이어지는 삶",
     axisVector: { BD: 1.55, SO: 0.25 },
     tags: ["achievement", "growth"],
   },
   restart_anywhere: {
     ...sharedValueMetadata,
     id: "restart_anywhere",
-    title: "장소를 바꿔도 통하는 기술",
+    title: "장소에 얽매이지 않는 생활",
     description:
-      "도시·국가·조직이 달라져도 다시 일과 수입을 만들 수 있는 기술",
+      "도시·국가·조직이 달라져도 일과 수입을 이어갈 수 있는 삶",
     axisVector: { RM: 1.65, FA: 0.2 },
     tags: ["mobility", "freedom"],
   },
