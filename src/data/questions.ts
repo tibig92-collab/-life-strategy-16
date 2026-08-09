@@ -14,7 +14,7 @@ import type {
 const sharedMetadata = {
   locale: "ko-KR" as const,
   active: true,
-  version: 1,
+  version: 2,
   dependencies: [] as string[],
 };
 
@@ -75,7 +75,7 @@ const maxDiffSeeds: MaxDiffSeed[] = [
     ],
   },
   {
-    title: "일하는 동안 가장 자주 느끼고 싶은 만족은?",
+    title: "일하는 동안 가장 느끼고 싶은 만족은?",
     description:
       "네 보기는 모두 일을 하는 과정에서 반복해서 느낄 수 있는 만족입니다.",
     answerUnit: "work-satisfaction",
@@ -87,7 +87,7 @@ const maxDiffSeeds: MaxDiffSeed[] = [
     ],
   },
   {
-    title: "시간이 흐를수록 가장 많이 축적하고 싶은 삶의 자산은?",
+    title: "시간이 흐를수록 축적하고 싶은 삶의 자산은?",
     description:
       "여기서 자산은 돈뿐 아니라 시간이 흐르며 삶에 쌓이는 기반을 뜻합니다.",
     answerUnit: "compounding-life-asset",
@@ -145,7 +145,7 @@ export const MAXDIFF_QUESTIONS: MaxDiffQuestion[] = maxDiffSeeds.map(
     tags: ["maxdiff", "values"],
     difficulty: 2,
     reverseKey: null,
-    version: 2,
+    version: 3,
   }),
 );
 
@@ -165,7 +165,7 @@ interface PackageSeed {
 const packageSeeds: PackageSeed[] = [
   {
     id: "q1",
-    title: "결정권과 책임이 함께 움직인다면?",
+    title: "같은 소득과 근무시간이라면, 어떤 방식으로 일하고 싶나요?",
     aName: "명확한 구조",
     a: [
       "월 가처분소득 500만 원",
@@ -344,7 +344,7 @@ const packageSeeds: PackageSeed[] = [
   },
   {
     id: "q10",
-    title: "장소 자유를 위해 기반 축적을 늦출 수 있나요?",
+    title: "생활 기반의 안정과 장소 이동의 자유 중, 어느 쪽을 더 원하나요?",
     aName: "고정된 좋은 기반",
     a: [
       "서울 한 지역에 장기 거주",
@@ -378,7 +378,7 @@ const packageSeeds: PackageSeed[] = [
   },
   {
     id: "q12",
-    title: "일정의 자유와 예측 가능성은 다릅니다.",
+    title: "고정된 근무시간과 직접 정하는 근무시간 중, 어느 쪽을 원하나요?",
     aName: "고정된 예측 가능성",
     a: ["매일 9시~18시", "일정 변경은 거의 없음", "시간을 직접 정할 수는 없음"],
     aVec: { FA: -1.4, SO: -0.4 },

@@ -238,8 +238,8 @@ export const CAREER_CATALOG: Record<string, CareerProfile> = {
   ),
   venture_studio: career(
     "venture_studio",
-    "벤처 스튜디오 빌더",
-    "여러 사업 아이디어를 빠르게 검증하며 다음 성장 회사를 만듭니다.",
+    "신사업 기획·검증",
+    "시장 가설을 검증하고 초기 제품·사업 모델·창업팀을 만드는 역할입니다.",
     { earningPotential: "very-high", hoursPattern: "demanding", incomeVariance: "variable", weekendDemand: "common" },
   ),
   venture_capital: career(

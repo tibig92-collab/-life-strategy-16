@@ -154,6 +154,34 @@ describe("assessment contracts", () => {
     );
   });
 
+  it("uses direct, neutral questions for the revised choice screens", () => {
+    expect(MAXDIFF_QUESTIONS[4].title).toBe(
+      "일하는 동안 가장 느끼고 싶은 만족은?",
+    );
+    expect(MAXDIFF_QUESTIONS[5].title).toBe(
+      "시간이 흐를수록 축적하고 싶은 삶의 자산은?",
+    );
+    expect(PACKAGE_QUESTIONS.find(({ id }) => id === "q1")?.title).toBe(
+      "같은 소득과 근무시간이라면, 어떤 방식으로 일하고 싶나요?",
+    );
+    expect(PACKAGE_QUESTIONS.find(({ id }) => id === "q10")?.title).toBe(
+      "생활 기반의 안정과 장소 이동의 자유 중, 어느 쪽을 더 원하나요?",
+    );
+    expect(PACKAGE_QUESTIONS.find(({ id }) => id === "q12")?.title).toBe(
+      "고정된 근무시간과 직접 정하는 근무시간 중, 어느 쪽을 원하나요?",
+    );
+  });
+
+  it("describes question eight choices as outcomes instead of repeating '기준'", () => {
+    const criteriaQuestion = MAXDIFF_QUESTIONS[7];
+
+    expect(
+      criteriaQuestion.optionIds.every(
+        (id) => !criteriaQuestion.optionCopy[id].description.endsWith("기준"),
+      ),
+    ).toBe(true);
+  });
+
   it("requires different best and worst values to complete MaxDiff", () => {
     const question = QUESTIONS[0];
     expect(
@@ -332,6 +360,20 @@ describe("type catalog", () => {
     );
   });
 
+  it("labels unfiltered careers as recommendations based on preferences", () => {
+    const matches = buildCareerMatches(TYPE_PROFILES.OADM, {
+      minIncome: "",
+      maxHours: "",
+      variance: "",
+      weekend: "",
+    });
+
+    expect(matches.every((match) => match.fitLabel === "성향 기준 추천")).toBe(
+      true,
+    );
+    expect(CAREER_CATALOG.venture_studio.title).toBe("신사업 기획·검증");
+  });
+
   it("surfaces a tension when high achievement meets a tight hour cap", () => {
     const plan = buildRealityPlan(
       { SO: 70, FA: 70, BD: 75, RM: 55 },
@@ -343,7 +385,7 @@ describe("type catalog", () => {
       },
     );
 
-    expect(plan.headline).toContain("시간을 더 쓰기보다");
+    expect(plan.headline).toContain("장시간 노동보다");
     expect(plan.insights).toContainEqual(
       expect.objectContaining({ tone: "tension", label: "노동시간" }),
     );

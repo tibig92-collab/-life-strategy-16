@@ -70,7 +70,7 @@ function resultCopyText(result: AssessmentResult) {
     .map((career) => `- ${career.title}: ${career.fitLabel}`)
     .join("\n");
 
-  return `[Life Strategy 16]\n${result.profile.code} · ${result.profile.name}\n\n${result.profile.portrait}\n\n현실 조건 해석\n${result.realityPlan.headline}\n\n추천 직업 예시\n${careers}\n\n${axes}\n\n먼저 지킨 가치: ${result.topValues.map((value) => value.title).join(", ")}`;
+  return `[Life Strategy 16]\n${result.profile.code} · ${result.profile.name}\n\n${result.profile.portrait}\n\n유형과 현실 조건의 교차 분석\n${result.realityPlan.headline}\n\n맞춤 커리어 트랙\n${careers}\n\n${axes}\n\n먼저 지킨 가치: ${result.topValues.map((value) => value.title).join(", ")}`;
 }
 
 function SectionHeading({
@@ -237,62 +237,74 @@ export function ResultScreen({
               <MapPin aria-hidden size={20} weight="duotone" />
             </div>
             <SectionHeading
-              eyebrow="Reality check · 추천 필터"
-              title="원하는 삶을 지키기 위한 현실 기준"
-              description="유형을 다시 채점하는 영역이 아닙니다. 처음 입력한 생활 조건으로 추천 직업을 걸러내고, 원하는 방향과 충돌할 수 있는 지점을 표시합니다."
+              eyebrow="유형 × 현실 조건"
+              title={
+                enteredConstraints.length
+                  ? `${result.profile.code}의 선호와 입력 조건을 함께 분석했습니다`
+                  : `${result.profile.code}의 선호를 기준으로 먼저 추천했습니다`
+              }
+              description={
+                enteredConstraints.length
+                  ? "유형은 원하는 삶의 방향을 보여주고, 입력한 소득·시간·변동·야간·주말 조건은 그 방향을 실현할 수 있는 커리어를 걸러냅니다. 아래 결과는 두 정보를 교차해 만든 것입니다."
+                  : `현재는 입력한 현실 조건이 없어 ${result.profile.code}의 선호만으로 커리어를 추천했습니다. 조건을 입력하면 추천 순서와 주의점이 달라집니다.`
+              }
             />
           </div>
 
-          <div className="mt-6 rounded-[20px] border border-primary/18 bg-primary/[0.045] p-5 sm:p-6">
-            <div className="text-[9px] font-black uppercase tracking-[0.12em] text-primary">
-              당신에게 필요한 현실 전략
-            </div>
-            <h3 className="mt-2 break-keep text-[17px] font-black tracking-[-0.035em] sm:text-[19px]">
-              {result.realityPlan.headline}
-            </h3>
-            <p className="mt-2 text-[11px] leading-5 text-muted-foreground sm:text-[12px] sm:leading-6">
-              {result.realityPlan.summary}
-            </p>
-          </div>
-
           {enteredConstraints.length ? (
-            <dl className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              {enteredConstraints.map(([key, label]) => (
-                <div key={key} className="rounded-[16px] border border-border bg-card px-4 py-3.5">
-                  <dt className="text-[9px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
-                    {label}
-                  </dt>
-                  <dd className="mt-1.5 text-[12px] font-black">{constraints[key]}</dd>
+            <>
+              <dl className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                {enteredConstraints.map(([key, label]) => (
+                  <div key={key} className="rounded-[16px] border border-border bg-card px-4 py-3.5">
+                    <dt className="text-[9px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                      {label}
+                    </dt>
+                    <dd className="mt-1.5 text-[12px] font-black">{constraints[key]}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-4 rounded-[20px] border border-primary/18 bg-primary/[0.045] p-5 sm:p-6">
+                <div className="text-[9px] font-black uppercase tracking-[0.12em] text-primary">
+                  커리어 필터 결과
                 </div>
-              ))}
-            </dl>
+                <h3 className="mt-2 break-keep text-[17px] font-black tracking-[-0.035em] sm:text-[19px]">
+                  {result.realityPlan.headline}
+                </h3>
+                <p className="mt-2 text-[11px] leading-5 text-muted-foreground sm:text-[12px] sm:leading-6">
+                  {result.realityPlan.summary}
+                </p>
+              </div>
+            </>
           ) : (
             <div className="mt-6 flex items-center gap-2 rounded-[16px] border border-dashed border-border bg-card/60 px-4 py-4 text-[12px] text-muted-foreground">
               <ShieldCheck aria-hidden size={18} weight="duotone" />
-              입력한 현실 조건이 없어 선호 중심으로 추천했습니다.
+              현실 조건을 입력하면 추천 순서와 위험 경고가 달라집니다.
             </div>
           )}
 
           {result.realityPlan.insights.length ? (
             <div className="mt-6">
-              <h3 className="mb-3 text-[12px] font-black tracking-[-0.02em]">조건별 판정</h3>
+              <h3 className="text-[12px] font-black tracking-[-0.02em]">입력 조건별 교차 판정</h3>
+              <p className="mb-3 mt-1 text-[10px] leading-5 text-muted-foreground">
+                각 판정은 입력값을 {result.profile.code}의 네 축 선호와 비교한 결과입니다.
+              </p>
               <div className="grid gap-3 md:grid-cols-2">
                 {result.realityPlan.insights.map((insight) => (
-                <article
-                  key={insight.label}
-                  className={cn("rounded-[18px] border p-4", insightToneStyles[insight.tone])}
-                >
-                  <div className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.1em] text-muted-foreground">
-                    <span className={cn("size-1.5 rounded-full", insightDotStyles[insight.tone])} />
-                    {insight.label}
-                  </div>
-                  <h3 className="mt-2 text-[13px] font-black tracking-[-0.025em]">
-                    {insight.title}
-                  </h3>
-                  <p className="mt-2 text-[11px] leading-5 text-muted-foreground">
-                    {insight.description}
-                  </p>
-                </article>
+                  <article
+                    key={insight.label}
+                    className={cn("rounded-[18px] border p-4", insightToneStyles[insight.tone])}
+                  >
+                    <div className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.1em] text-muted-foreground">
+                      <span className={cn("size-1.5 rounded-full", insightDotStyles[insight.tone])} />
+                      {insight.label}
+                    </div>
+                    <h3 className="mt-2 text-[13px] font-black tracking-[-0.025em]">
+                      {insight.title}
+                    </h3>
+                    <p className="mt-2 text-[11px] leading-5 text-muted-foreground">
+                      {insight.description}
+                    </p>
+                  </article>
                 ))}
               </div>
             </div>
@@ -305,9 +317,17 @@ export function ResultScreen({
               <Briefcase aria-hidden size={20} weight="duotone" />
             </div>
             <SectionHeading
-              eyebrow="Career deep dive"
-              title="상위 세 경로를 실제 일의 형태까지 비교했습니다"
-              description="유형 코드만 보고 직업명을 붙인 목록이 아닙니다. 왜 맞는지, 실제로 무슨 일을 하는지, 어떤 버전을 골라야 하는지, 어떻게 작게 시험할지까지 함께 보세요."
+              eyebrow="맞춤 커리어 분석"
+              title={
+                enteredConstraints.length
+                  ? `${result.profile.code}의 성향과 현실 조건으로 고른 커리어 트랙 3개`
+                  : `${result.profile.code}의 성향으로 고른 커리어 트랙 3개`
+              }
+              description={`유형에 연결된 후보를 만들고${
+                enteredConstraints.length
+                  ? " 입력한 현실 조건으로 순서를 조정했습니다."
+                  : " 순서를 정했습니다."
+              } ‘실제로 자주 하는 일·시작 전 준비’는 직무 공통 정보입니다. 추천 이유와 업무 환경·위험은 ${result.profile.code}와 입력 조건을 반영했습니다.`}
             />
           </div>
 
@@ -317,7 +337,7 @@ export function ResultScreen({
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <div className="text-[9px] font-black uppercase tracking-[0.12em] text-primary">
-                      Match 0{index + 1}
+                      추천 0{index + 1}
                     </div>
                     <h3 className="mt-2 text-[19px] font-black tracking-[-0.04em] sm:text-[22px]">
                       {career.title}
@@ -338,7 +358,7 @@ export function ResultScreen({
                 </div>
 
                 <div className="mt-5 rounded-[16px] bg-primary/[0.045] p-4">
-                  <div className="text-[9px] font-black uppercase tracking-[0.1em] text-primary">왜 당신과 맞나</div>
+                  <div className="text-[9px] font-black uppercase tracking-[0.1em] text-primary">왜 이 성향과 맞나</div>
                   <p className="mt-2 text-[12px] font-semibold leading-6 text-foreground/85">
                     {career.whyItFits}
                   </p>
@@ -357,7 +377,7 @@ export function ResultScreen({
                     </ul>
                   </div>
                   <div>
-                    <h4 className="text-[11px] font-black tracking-[-0.02em]">당신에게 맞는 직무 버전</h4>
+                    <h4 className="text-[11px] font-black tracking-[-0.02em]">당신에게 더 맞는 업무 환경</h4>
                     <p className="mt-3 text-[11px] leading-5 text-muted-foreground">{career.bestVersion}</p>
                   </div>
                 </div>
@@ -374,15 +394,17 @@ export function ResultScreen({
 
                 <div className="mt-5 grid gap-3 md:grid-cols-3">
                   <div className="rounded-[15px] border border-border p-4">
-                    <h4 className="text-[9px] font-black uppercase tracking-[0.1em] text-muted-foreground">진입 경로</h4>
+                    <h4 className="text-[9px] font-black uppercase tracking-[0.1em] text-muted-foreground">시작 전 준비</h4>
                     <p className="mt-2 text-[10px] leading-5">{career.entryRoute}</p>
                   </div>
                   <div className="rounded-[15px] border border-amber-500/20 bg-amber-500/[0.04] p-4">
-                    <h4 className="text-[9px] font-black uppercase tracking-[0.1em] text-amber-700 dark:text-amber-300">확인할 위험</h4>
+                    <h4 className="text-[9px] font-black uppercase tracking-[0.1em] text-amber-700 dark:text-amber-300">
+                      {enteredConstraints.length ? "입력 조건에서 확인할 위험" : "선택 전 확인할 위험"}
+                    </h4>
                     <p className="mt-2 text-[10px] leading-5">{career.riskNote}</p>
                   </div>
                   <div className="rounded-[15px] border border-emerald-500/20 bg-emerald-500/[0.04] p-4">
-                    <h4 className="text-[9px] font-black uppercase tracking-[0.1em] text-emerald-700 dark:text-emerald-300">작게 해볼 실험</h4>
+                    <h4 className="text-[9px] font-black uppercase tracking-[0.1em] text-emerald-700 dark:text-emerald-300">적합성을 확인하는 작은 실험</h4>
                     <p className="mt-2 text-[10px] leading-5">{career.trialAction}</p>
                   </div>
                 </div>
@@ -486,48 +508,6 @@ export function ResultScreen({
             </div>
             <p className="mt-5 text-[12px] leading-6 text-muted-foreground">{result.conflict}</p>
           </article>
-        </div>
-
-        <div className="border-t border-border/75 px-6 py-9 sm:px-10 lg:px-14">
-          <div className="flex items-start gap-3">
-            <div className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary/8 text-primary">
-              <Flag aria-hidden size={20} weight="duotone" />
-            </div>
-            <SectionHeading
-              eyebrow="Next moves · 90-day plan"
-              title="읽고 끝내지 않는 3단계 실행 계획"
-              description="각 단계에는 할 일뿐 아니라 왜 필요한지와 완료 기준까지 넣었습니다. 세 가지를 동시에 하지 말고 순서대로 진행하세요."
-            />
-          </div>
-          <ol className="mt-6 grid gap-4">
-            {result.nextMoves.map((move, index) => (
-              <li key={move.title} className="rounded-[20px] border border-border bg-card p-5 sm:p-6">
-                <div className="flex items-center gap-3">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-[10px] font-black text-primary-foreground">
-                    0{index + 1}
-                  </span>
-                  <div>
-                    <div className="text-[9px] font-black uppercase tracking-[0.1em] text-primary">{move.horizon}</div>
-                    <h3 className="mt-1 text-[15px] font-black tracking-[-0.03em]">{move.title}</h3>
-                  </div>
-                </div>
-                <div className="mt-5 grid gap-3 md:grid-cols-3">
-                  <div className="rounded-[14px] bg-muted/60 p-4">
-                    <div className="text-[9px] font-black uppercase tracking-[0.1em] text-muted-foreground">구체적으로 할 일</div>
-                    <p className="mt-2 text-[11px] font-semibold leading-5">{move.action}</p>
-                  </div>
-                  <div className="rounded-[14px] bg-muted/60 p-4">
-                    <div className="text-[9px] font-black uppercase tracking-[0.1em] text-muted-foreground">왜 필요한가</div>
-                    <p className="mt-2 text-[11px] leading-5 text-foreground/78">{move.why}</p>
-                  </div>
-                  <div className="rounded-[14px] border border-emerald-500/20 bg-emerald-500/[0.045] p-4">
-                    <div className="text-[9px] font-black uppercase tracking-[0.1em] text-emerald-700 dark:text-emerald-300">완료 기준</div>
-                    <p className="mt-2 text-[11px] leading-5 text-foreground/78">{move.doneWhen}</p>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ol>
         </div>
 
         <div className="flex flex-col gap-3 border-t border-border/75 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6 sm:flex-row sm:px-10 lg:px-14">

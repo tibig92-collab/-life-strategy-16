@@ -48,14 +48,6 @@ export interface RealityPlan {
   enteredCount: number;
 }
 
-export interface NextMove {
-  horizon: string;
-  title: string;
-  action: string;
-  why: string;
-  doneWhen: string;
-}
-
 export interface AssessmentResult {
   profile: TypeProfile;
   axes: AxisResult[];
@@ -64,7 +56,6 @@ export interface AssessmentResult {
   reliabilityText: string;
   careerMatches: CareerMatch[];
   realityPlan: RealityPlan;
-  nextMoves: NextMove[];
   constraints: Constraints;
   scoring: ScoringResult;
 }
@@ -160,6 +151,7 @@ function scoreCareerForConstraints(
 ): CareerMatch {
   let fitScore = 10;
   const constraintNotes: string[] = [];
+  const hasConstraints = Object.values(constraints).some(Boolean);
   const incomeRank = minIncomeRank[constraints.minIncome] ?? 0;
   const maxHours = maxHoursValue[constraints.maxHours] ?? 0;
 
@@ -259,11 +251,13 @@ function scoreCareerForConstraints(
     ...playbook,
     fitScore,
     fitLabel:
-      fitScore >= 14
-        ? "현실 조건과 잘 맞음"
-        : fitScore >= 9
-          ? "조건 확인 후 유망"
-          : "충돌 조건 먼저 조정",
+      !hasConstraints
+        ? "성향 기준 추천"
+        : fitScore >= 14
+          ? "현실 조건과 잘 맞음"
+          : fitScore >= 9
+            ? "조건 확인 후 유망"
+            : "충돌 조건 먼저 조정",
     constraintNotes: constraintNotes.slice(0, 2),
     bestVersion,
     riskNote,
@@ -305,8 +299,10 @@ export function buildRealityPlan(
       label: "월 소득 하한",
       title:
         incomeRank >= 4
-          ? "직업명보다 경력 단계와 보상 구조가 중요합니다"
-          : "탐색 가능한 소득 범위가 비교적 넓습니다",
+          ? opportunity
+            ? "높은 소득 하한과 성장 상한을 함께 만족해야 합니다"
+            : "높은 소득 하한을 충족할 경력 단계가 필요합니다"
+          : "입력한 소득 하한은 후보를 크게 좁히지 않습니다",
       description:
         incomeRank >= 4
           ? opportunity
@@ -323,10 +319,10 @@ export function buildRealityPlan(
       label: "노동시간",
       title:
         tightHours && achievement
-          ? "높은 성취를 시간 투입만으로 만들 수는 없습니다"
+          ? "입력한 시간 상한과 높은 성취 선호가 충돌할 수 있습니다"
           : balance
-            ? "원하는 생활 리듬과 시간 상한이 잘 맞습니다"
-            : "집중기와 평시의 노동시간을 분리해 보세요",
+            ? "입력한 시간 상한과 여유 선호가 잘 맞습니다"
+            : "평균 노동시간만으로는 조건 충족을 판단하기 어렵습니다",
       description:
         tightHours && achievement
           ? "고단가 전문직, 자동화, 제품, 자본처럼 시간당 영향력이 커지는 경로가 필요합니다."
@@ -345,10 +341,10 @@ export function buildRealityPlan(
       label: "소득 변동",
       title:
         lowVariance && opportunity
-          ? "기회 선호와 현금흐름 조건이 충돌합니다"
+          ? "낮은 소득 변동과 큰 기회 선호가 충돌합니다"
           : lowVariance
-            ? "예측 가능한 보상 선호와 조건이 일치합니다"
-            : "변동을 감수할 수 있는 선택권이 있습니다",
+            ? "낮은 소득 변동 조건과 안정 선호가 잘 맞습니다"
+            : "소득이 변동하는 경로도 후보에 남습니다",
       description:
         lowVariance && opportunity
           ? "사내벤처, 안정적 기본급+인센티브, 부업 실험처럼 안전한 바닥 위에 상한을 얹는 방식이 맞습니다."
@@ -364,85 +360,38 @@ export function buildRealityPlan(
       tone: noWeekend ? "guardrail" : "fit",
       label: "야간·주말",
       title: noWeekend
-        ? "직무보다 팀의 연락 문화까지 확인해야 합니다"
-        : "필요할 때 근무시간을 교환할 여지가 있습니다",
+        ? "야간·주말 제한은 직무보다 팀 문화에서 갈립니다"
+        : "야간·주말 근무가 있는 경로도 후보에 남습니다",
       description: noWeekend
         ? "채용 공고의 주 40시간만 보지 말고 온콜, 글로벌 시차 회의, 고객 피크 시간을 질문하세요."
         : "추가 근무의 빈도, 보상, 대체 휴무가 계약과 제도로 보장되는지 확인하세요.",
     });
   }
 
-  let headline = "현실 조건을 입력하면 추천 경로를 더 좁힐 수 있습니다";
+  let headline = "현실 조건을 입력하면 추천 순서와 위험 경고가 달라집니다";
   let summary =
-    "이 구역은 유형을 다시 채점하지 않습니다. 소득·시간·변동·주말 조건으로 추천 후보를 걸러내는 현실 필터입니다.";
+    "현재는 유형과 가치 응답만으로 커리어를 추천했습니다. 소득·시간·변동·야간·주말 조건을 입력하면 같은 유형 안에서도 추천 결과가 달라집니다.";
 
   if (enteredCount) {
     if (maxHours && maxHours <= 40 && achievement) {
-      headline = "시간을 더 쓰기보다 영향력과 단가를 높여야 하는 설계";
+      headline = "장시간 노동보다 단가와 영향력이 커지는 경로가 필요합니다";
     } else if (
       opportunity &&
       (constraints.variance === "월별 변동 거의 불가" ||
         constraints.variance === "±10% 내외")
     ) {
-      headline = "안전한 기본급 위에 성장 기회를 얹어야 하는 설계";
+      headline = "안정적 기본급을 지키면서 성장 상한이 열린 경로가 필요합니다";
     } else if (autonomy && incomeRank >= 4) {
-      headline = "전문성과 반복 수입이 자유를 지탱해야 하는 설계";
+      headline = "높은 소득과 자율성을 함께 만들 전문성이 필요합니다";
     } else if (balance && maxHours && maxHours <= 40) {
-      headline = "일 밖의 삶을 실제 일정으로 지킬 수 있는 설계";
+      headline = "정해둔 시간 안에서 생활 리듬을 지킬 수 있는 경로가 맞습니다";
     } else {
-      headline = "원하는 방향과 현실 조건을 함께 통과하는 선택 기준";
+      headline = "입력한 조건을 충족하는 후보를 먼저 배치했습니다";
     }
-    summary = `처음 입력한 ${enteredCount}개의 조건으로 직업 후보의 순서와 주의점을 다시 걸렀습니다. 같은 4자리 유형이라도 이 조건이 다르면 추천되는 일의 형태가 달라집니다.`;
+    summary = `입력한 ${enteredCount}개 조건으로 추천 순서와 위험 경고를 조정했습니다. 유형 점수는 바뀌지 않습니다.`;
   }
 
   return { headline, summary, insights, enteredCount };
-}
-
-export function buildNextMoves(
-  profile: TypeProfile,
-  axes: AxisResult[],
-  constraints: Constraints,
-  careers: CareerMatch[],
-): NextMove[] {
-  const strongestAxis = [...axes].sort(
-    (first, second) =>
-      Math.abs(second.rightScore - 50) - Math.abs(first.rightScore - 50),
-  )[0];
-  const enteredConditions = Object.values(constraints).filter(Boolean).length;
-  const primaryCareer = careers[0];
-  const careerNames = careers
-    .slice(0, 2)
-    .map((career) => career.title)
-    .join(" · ");
-
-  return [
-    {
-      horizon: "이번 주",
-      title: "선택 기준을 한 장으로 고정하기",
-      action: profile.nextSteps[0],
-      why: `${strongestAxis.dominantLabel} 선호가 ${strongestAxis.strengthLabel}이므로, 막연한 직업명보다 이 방향을 실제 조건으로 번역해야 선택이 흔들리지 않습니다.`,
-      doneWhen:
-        "다음 선택에서 반드시 지킬 조건 3개, 교환 가능한 조건 2개, 거절 조건 1개가 숫자와 문장으로 적혀 있으면 완료입니다.",
-    },
-    {
-      horizon: "30일",
-      title: "직업명이 아니라 실제 버전을 검증하기",
-      action: `${careerNames || "상위 직업 후보"}의 현직자와 채용 공고를 비교하고, ${profile.nextSteps[1]}`,
-      why: `${enteredConditions || "아직 입력하지 않은"}개의 현실 조건은 회사와 팀에 따라 달라집니다. 추천 직업이라는 이름만 보고 이동하면 같은 직무에서도 전혀 다른 삶을 살 수 있습니다.`,
-      doneWhen:
-        "현직자 3명과 이야기하고 공고 10개에서 급여 구조·실제 주당 시간·야간 연락·결정권을 같은 표로 비교하면 완료입니다.",
-    },
-    {
-      horizon: "90일",
-      title: "이직보다 먼저 저위험 실험하기",
-      action: primaryCareer
-        ? `${primaryCareer.trialAction} 동시에 ${profile.nextSteps[2]}`
-        : profile.nextSteps[2],
-      why: "흥미와 적합성은 설명을 읽을 때보다 실제 과업을 해봤을 때 훨씬 정확하게 드러납니다. 작은 실험은 현재 기반을 잃지 않고 선택의 증거를 만듭니다.",
-      doneWhen:
-        "실제 결과물 1개, 외부 피드백 3개, 계속할지 멈출지 판단할 기록 1장이 남으면 완료입니다.",
-    },
-  ];
 }
 
 function rankTopValues(
@@ -486,7 +435,6 @@ export function createAssessmentResult(
     reliabilityText: getReliabilityText(scoring.consistency.percentage),
     careerMatches,
     realityPlan: buildRealityPlan(scoring.normalizedAxisScores, constraints),
-    nextMoves: buildNextMoves(profile, axes, constraints, careerMatches),
     constraints,
     scoring,
   };

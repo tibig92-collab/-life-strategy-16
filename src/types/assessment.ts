@@ -173,7 +173,7 @@ export interface CareerPlaybook {
 export type AssessmentScreen = "intro" | "quiz" | "result";
 
 export interface PersistedAssessmentState {
-  schemaVersion: 8;
+  schemaVersion: 9;
   screen: AssessmentScreen;
   index: number;
   answers: AssessmentAnswers;

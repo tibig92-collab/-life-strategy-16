@@ -3,7 +3,7 @@ import type { ValueItem } from "@/types/assessment";
 const sharedValueMetadata = {
   locale: "ko-KR" as const,
   active: true,
-  version: 7,
+  version: 8,
 };
 
 export const VALUE_ITEMS: Record<string, ValueItem> = {
@@ -240,7 +240,7 @@ export const VALUE_ITEMS: Record<string, ValueItem> = {
     ...sharedValueMetadata,
     id: "professional_reputation",
     title: "전문 경력을 이어갈 수 있을 것",
-    description: "옮긴 뒤에도 이전의 실력과 신뢰가 다음 경력으로 연결되는 기준",
+    description: "직장을 옮겨도 지금까지 쌓은 실력과 신뢰가 다음 경력으로 이어집니다.",
     axisVector: { BD: 1.15, RM: -0.65 },
     tags: ["achievement", "mastery"],
   },
@@ -248,7 +248,7 @@ export const VALUE_ITEMS: Record<string, ValueItem> = {
     ...sharedValueMetadata,
     id: "predictable_calendar",
     title: "개인 약속을 지킬 수 있을 것",
-    description: "몇 주 뒤의 저녁과 휴가도 취소 걱정 없이 계획할 수 있는 기준",
+    description: "몇 주 뒤의 저녁과 휴가도 취소 걱정 없이 계획할 수 있습니다.",
     axisVector: { FA: -0.85, BD: -1.1, SO: -0.35 },
     tags: ["structure", "balance"],
   },
@@ -256,7 +256,7 @@ export const VALUE_ITEMS: Record<string, ValueItem> = {
     ...sharedValueMetadata,
     id: "cultural_roots",
     title: "익숙한 문화권에 머물 수 있을 것",
-    description: "설명하지 않아도 통하는 언어·관습·사람들 곁에서 지내는 기준",
+    description: "설명하지 않아도 통하는 언어·관습·사람들 곁에서 지냅니다.",
     axisVector: { RM: -1.5, SO: -0.15 },
     tags: ["roots", "culture"],
   },
@@ -264,7 +264,7 @@ export const VALUE_ITEMS: Record<string, ValueItem> = {
     ...sharedValueMetadata,
     id: "reinvention_capacity",
     title: "다른 역할로 전환할 수 있을 것",
-    description: "산업과 직무가 달라져도 새 역할을 배우며 옮겨갈 수 있는 기준",
+    description: "산업과 직무가 달라져도 새 역할을 배우며 옮겨갈 수 있습니다.",
     axisVector: { RM: 1.55, SO: 0.45 },
     tags: ["exploration", "adaptability"],
   },
