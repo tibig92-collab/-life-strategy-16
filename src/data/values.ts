@@ -3,7 +3,7 @@ import type { ValueItem } from "@/types/assessment";
 const sharedValueMetadata = {
   locale: "ko-KR" as const,
   active: true,
-  version: 6,
+  version: 7,
 };
 
 export const VALUE_ITEMS: Record<string, ValueItem> = {
@@ -110,8 +110,9 @@ export const VALUE_ITEMS: Record<string, ValueItem> = {
   support_system: {
     ...sharedValueMetadata,
     id: "support_system",
-    title: "조직의 자원을 활용하는 성장",
-    description: "예산·도구·멘토가 갖춰진 조직 안에서 더 큰 문제를 맡아가는 경로",
+    title: "큰 규모의 일을 해보는 성장",
+    description:
+      "팀·예산·도구가 갖춰진 조직에서 혼자서는 맡기 어려운 문제를 해결하는 경로",
     axisVector: { FA: -1.55, SO: -0.35 },
     tags: ["structure", "support"],
   },

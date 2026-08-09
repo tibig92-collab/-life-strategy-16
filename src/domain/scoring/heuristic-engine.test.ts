@@ -124,6 +124,11 @@ describe("assessment contracts", () => {
       ),
     ).toBe(true);
     expect(growth.title).not.toContain("무기");
+    expect(growth.optionCopy.support_system).toMatchObject({
+      title: "큰 규모의 일을 해보는 성장",
+      description:
+        "팀·예산·도구가 갖춰진 조직에서 혼자서는 맡기 어려운 문제를 해결하는 경로",
+    });
     expect(
       growth.optionIds.every((id) =>
         growth.optionCopy[id].title.endsWith("성장"),
